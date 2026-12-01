@@ -3,6 +3,7 @@ message: "If you use this software, please cite it as below."
 title: "Proof of Colony: flat vs hierarchical sampling verification (toy Monte-Carlo model)"
 type: software
 version: 1.0.0
+doi: 10.5281/zenodo.24703640
 authors:
   - family-names: "Nazemi"
     given-names: "Mohammad M."

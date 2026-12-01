@@ -24,6 +24,7 @@
 ![Matplotlib](https://img.shields.io/badge/matplotlib-figures-00FF41?style=flat-square&labelColor=0D0D0D)
 ![Status](https://img.shields.io/badge/status-toy_model-00FF41?style=flat-square&labelColor=0D0D0D)
 ![License](https://img.shields.io/badge/license-MIT-00FF41?style=flat-square&labelColor=0D0D0D)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24703640-00FF41?style=flat-square&labelColor=0D0D0D)](https://doi.org/10.5281/zenodo.24703640)
 
 </div>
 
@@ -242,9 +243,13 @@ Experiments (wall time of the logged full run, single core):
 
 See [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button. Each tagged release is archived on Zenodo with a DOI.
 
-<!-- After the first release: add the DOI badge here, e.g.
-![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.XXXXXXX-00FF41?style=flat-square&labelColor=0D0D0D)
--->
+This release (v1.0.0): [`10.5281/zenodo.24703640`](https://doi.org/10.5281/zenodo.24703640)
+
+```
+Nazemi, M. M. (2026). Proof of Colony: flat vs hierarchical sampling verification
+(toy Monte-Carlo model) (Version v1.0.0) [Software]. Zenodo.
+https://doi.org/10.5281/zenodo.24703640
+```
 
 ---
 
