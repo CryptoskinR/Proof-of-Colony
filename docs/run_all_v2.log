@@ -1,0 +1,174 @@
+# run_all_v2.log - started 2026-11-26T06:12:55Z
+Python 3.12.3
+numpy 2.5.4 | pandas 3.0.6 | matplotlib 3.11.2
+---- python colony_sim.py results e0 e1 e2 e3 e4 e5
+E0 validation: corr(sim, theory)=1.0000, mean|err|=0.0212, max|err|=0.0986
+E1 done
+E2 done
+E3 done
+E4 done
+E5 done
+done in 280s
+==== [e0 e1 e2 e3 e4 e5] wall time 281 s
+---- python colony_sim.py results e0b
+[06:21:47] E0b done: mean|err| realised 0.0016; expected(trusted/flat) 0.0018
+[06:21:47] == e0b finished in 250s
+done in 250s
+==== [e0b] wall time 251 s
+---- python colony_sim.py results e0c
+[06:25:46] E0c done
+[06:25:46] == e0c finished in 238s
+done in 238s
+==== [e0c] wall time 239 s
+---- python colony_sim.py results e3b
+[06:31:05] E3b churn=0.0 done
+# RESUMED 2026-11-26T11:02:58Z (earlier process was terminated by the sandbox between turns; finished cells are served from results/.cache)
+---- python colony_sim.py results e3b
+[11:02:59] E3b churn=0.0 done
+[11:04:30] E3b churn=0.03 done
+[11:04:31] E3b done
+[11:04:31] == e3b finished in 92s
+done in 92s
+==== [e3b] wall time 93 s
+---- python colony_sim.py results e6
+[11:08:26] E6 arch flat done (224 configs)
+[11:13:21] E6 arch hier_local done (448 configs)
+[11:18:23] E6 arch hier_cross done (672 configs)
+[11:18:24] E6 done
+[11:18:24] == e6 finished in 833s
+done in 833s
+==== [e6] wall time 833 s
+---- python colony_sim.py results e7
+[11:18:30] E7 0/183 cells
+[11:21:34] E7 20/183 cells
+[11:24:00] E7 40/183 cells
+[11:26:38] E7 60/183 cells
+[11:29:35] E7 80/183 cells
+[11:32:02] E7 100/183 cells
+[11:34:39] E7 120/183 cells
+[11:37:36] E7 140/183 cells
+# RESUMED 2026-11-26T23:53:13Z (earlier process was terminated by the sandbox between turns; finished cells are served from results/.cache)
+---- python colony_sim.py results e7
+[23:53:14] E7 0/183 cells
+[23:53:14] E7 20/183 cells
+[23:53:14] E7 40/183 cells
+[23:53:14] E7 60/183 cells
+[23:53:14] E7 80/183 cells
+[23:53:14] E7 100/183 cells
+[23:53:14] E7 120/183 cells
+[23:53:14] E7 140/183 cells
+[23:54:44] E7 160/183 cells
+[23:58:07] E7 180/183 cells
+[23:58:29] E7 done
+[23:58:29] == e7 finished in 314s
+done in 315s
+==== [e7] wall time 316 s
+---- python colony_sim.py results e9
+[00:00:51] E9 grid ring=0.05 done
+[00:03:15] E9 grid ring=0.1 done
+[00:05:42] E9 grid ring=0.2 done
+[00:20:07] E9 done
+[00:20:07] == e9 finished in 1298s
+done in 1298s
+==== [e9] wall time 1298 s
+---- python colony_sim.py results e8
+[00:23:40] E8 spread done
+[00:27:17] E8 clustered_80 done
+[00:27:18] E8 done
+[00:27:18] == e8 finished in 430s
+done in 430s
+==== [e8] wall time 431 s
+---- python colony_sim.py results e10
+# RESUMED 2026-11-27T04:53:30Z (earlier process was terminated by the sandbox between turns; finished cells are served from results/.cache)
+---- python colony_sim.py results e10
+[04:53:53] E10 flat: baseline 0.097, worst-case 0.097, best response 'q=1.0' (23s)
+[05:00:24] E10 hier_cross_in: baseline 0.097, worst-case 0.120, best response 'q=0.05,dens=0.3,targeted' (391s)
+[05:03:28] E10 hier_cross_tr: baseline 0.097, worst-case 0.097, best response 'spread,q=1' (184s)
+[05:08:05] E10 sup2_in: baseline 0.089, worst-case 0.112, best response 'q=0.25,dens=0.5,targeted' (277s)
+[05:10:09] E10 sup2_tr: baseline 0.093, worst-case 0.093, best response 'q=0.1,dens=0.8' (124s)
+[05:15:31] E10 sup3_in: baseline 0.089, worst-case 0.104, best response 'q=1.0,dens=1.0' (322s)
+[05:15:32] E10 done
+[05:15:32] == e10 finished in 1321s
+done in 1321s
+==== [e10] wall time 1322 s
+---- python colony_sim.py results e12
+[05:17:36] E12 S1 done
+[05:19:39] E12 S2 done
+[05:24:27] E12 S3 done
+# RESUMED 2026-11-27T13:47:42Z (earlier process was terminated by the sandbox between turns; finished cells are served from results/.cache)
+---- python colony_sim.py results e12
+[13:47:44] E12 S1 done
+[13:47:44] E12 S2 done
+[13:47:44] E12 S3 done
+# RESUMED 2026-11-27T21:20:49Z (earlier process was terminated by the sandbox between turns; finished cells are served from results/.cache)
+---- python colony_sim.py results e12
+[21:20:50] E12 S1 done
+[21:20:50] E12 S2 done
+[21:20:50] E12 S3 done
+[21:22:35] E12 S4 done
+[21:36:58] E12 S5 done
+[21:43:45] E12 S6 done
+[21:43:46] E12 done
+[21:43:46] == e12 finished in 1376s
+[21:43:46] claim_verdict written
+done in 1377s
+==== [e12] wall time 1378 s
+---- python colony_sim.py results e11
+[21:45:46] E11 default=default done
+[21:47:28] E11 N (M=20 fixed)=300 done
+# RESUMED 2026-11-28T02:29:55Z (earlier process was terminated by the sandbox between turns; finished cells are served from results/.cache)
+---- python colony_sim.py results e11
+[02:29:56] E11 default=default done
+[02:29:56] E11 N (M=20 fixed)=300 done
+[02:31:20] E11 N (b=30 fixed)=300 done
+[02:33:13] E11 N (M=20 fixed)=600 done
+[02:33:13] E11 N (b=30 fixed)=600 done
+[02:35:29] E11 N (M=20 fixed)=1200 done
+[02:37:47] E11 N (b=30 fixed)=1200 done
+[02:40:55] E11 N (M=20 fixed)=2400 done
+[02:43:56] E11 N (b=30 fixed)=2400 done
+[02:45:43] E11 R=1.1 done
+[02:47:28] E11 R=1.3 done
+[02:49:15] E11 R=1.6 done
+[02:50:59] E11 R=2.0 done
+[02:52:42] E11 D=5 done
+[02:54:26] E11 D=10 done
+[02:56:10] E11 D=20 done
+[02:57:55] E11 D=40 done
+[02:59:40] E11 f_att=0.05 done
+[03:01:25] E11 f_att=0.1 done
+[03:03:17] E11 f_att=0.2 done
+[03:05:11] E11 f_att=0.3 done
+[03:05:12] E11 done
+[03:05:12] == e11 finished in 2117s
+done in 2117s
+==== [e11] wall time 2117 s
+# finished 2026-11-28T03:05:12Z
+# RESUMED 2026-11-28T07:38:15Z (earlier process was terminated by the sandbox between turns; finished cells are served from results/.cache)
+---- python colony_sim.py results e11
+[07:38:16] E11 default=default done
+[07:38:16] E11 N (M=20 fixed)=300 done
+[07:38:16] E11 N (b=30 fixed)=300 done
+[07:38:16] E11 N (M=20 fixed)=600 done
+[07:38:16] E11 N (b=30 fixed)=600 done
+[07:38:16] E11 N (M=20 fixed)=1200 done
+[07:38:16] E11 N (b=30 fixed)=1200 done
+[07:38:16] E11 N (M=20 fixed)=2400 done
+[07:38:16] E11 N (b=30 fixed)=2400 done
+[07:38:16] E11 R=1.1 done
+[07:38:16] E11 R=1.3 done
+[07:38:16] E11 R=1.6 done
+[07:38:16] E11 R=2.0 done
+[07:38:16] E11 D=5 done
+[07:38:16] E11 D=10 done
+[07:38:16] E11 D=20 done
+[07:38:16] E11 D=40 done
+[07:38:16] E11 f_att=0.05 done
+[07:38:16] E11 f_att=0.1 done
+[07:38:16] E11 f_att=0.2 done
+[07:38:16] E11 f_att=0.3 done
+[07:38:16] E11 done
+[07:38:16] == e11 finished in 1s
+done in 1s
+==== [e11] wall time 1 s
+# finished 2026-11-28T07:38:16Z
