@@ -1,0 +1,199 @@
+{
+ "numpy_version": "2.5.4",
+ "python": "3.12.3",
+ "note": "Golden outputs of colony_sim.simulate for the legacy code path. A v2 engine must reproduce these exactly (tolerance 1e-12) with default new-feature parameters.",
+ "configs": [
+  {
+   "name": "flat_a02",
+   "over": {
+    "arch": "flat",
+    "p": 0.1,
+    "a": 0.2,
+    "rounds": 500
+   },
+   "seed": 1,
+   "result": {
+    "rate_honest": 0.29999999999999993,
+    "rate_attacker": 0.24101000000000053,
+    "advantage": -0.058989999999999404,
+    "detect": 0.0923,
+    "bad_per_1000": 90.77,
+    "bad_per_caught": 9.834236186348862,
+    "aud1_per_task": 0.09991333333333334,
+    "aud2_per_task": 0.017883333333333334,
+    "mgr_replacements": 0,
+    "attackers": 60
+   }
+  },
+  {
+   "name": "hlocal_c80_churn",
+   "over": {
+    "arch": "hier_local",
+    "placement": "clustered",
+    "density": 0.8,
+    "p": 0.12,
+    "a": 0.2,
+    "churn": 0.03,
+    "rounds": 500
+   },
+   "seed": 2,
+   "result": {
+    "rate_honest": 0.29999999999999993,
+    "rate_attacker": 0.4644800000000032,
+    "advantage": 0.1644800000000033,
+    "detect": 0.04373333333333333,
+    "bad_per_1000": 95.62666666666667,
+    "bad_per_caught": 21.865853658536587,
+    "aud1_per_task": 0.11995,
+    "aud2_per_task": 0.02368666666666667,
+    "mgr_replacements": 133,
+    "attackers": 60
+   }
+  },
+  {
+   "name": "hcross_c50",
+   "over": {
+    "arch": "hier_cross",
+    "placement": "clustered",
+    "density": 0.5,
+    "p": 0.1,
+    "a": 0.2,
+    "rounds": 500
+   },
+   "seed": 3,
+   "result": {
+    "rate_honest": 0.29999999999999993,
+    "rate_attacker": 0.2074533333333334,
+    "advantage": -0.09254666666666653,
+    "detect": 0.09426666666666667,
+    "bad_per_1000": 90.57333333333334,
+    "bad_per_caught": 9.608203677510609,
+    "aud1_per_task": 0.10030333333333333,
+    "aud2_per_task": 0.01815,
+    "mgr_replacements": 7,
+    "attackers": 60
+   }
+  },
+  {
+   "name": "hcross_trusted_a0",
+   "over": {
+    "arch": "hier_cross",
+    "mgr_host": "trusted",
+    "p": 0.1,
+    "a": 0.0,
+    "placement": "clustered",
+    "density": 0.8,
+    "rounds": 500
+   },
+   "seed": 4,
+   "result": {
+    "rate_honest": 0.29999999999999993,
+    "rate_attacker": 0.24985333333333376,
+    "advantage": -0.05014666666666617,
+    "detect": 0.09293333333333334,
+    "bad_per_1000": 90.70666666666666,
+    "bad_per_caught": 9.760401721664275,
+    "aud1_per_task": 0.1003,
+    "aud2_per_task": 0.0,
+    "mgr_replacements": 0,
+    "attackers": 60
+   }
+  },
+  {
+   "name": "flat_lazy",
+   "over": {
+    "arch": "flat",
+    "p": 0.1,
+    "a": 0.2,
+    "lazy": 0.3,
+    "rounds": 500
+   },
+   "seed": 5,
+   "result": {
+    "rate_honest": 0.296222222222222,
+    "rate_attacker": 0.5329133333333378,
+    "advantage": 0.2366911111111158,
+    "detect": 0.06673333333333334,
+    "bad_per_1000": 93.32666666666667,
+    "bad_per_caught": 13.985014985014985,
+    "aud1_per_task": 0.09974,
+    "aud2_per_task": 0.01914,
+    "mgr_replacements": 0,
+    "attackers": 60
+   }
+  },
+  {
+   "name": "mono_G4_hcross",
+   "over": {
+    "arch": "hier_cross",
+    "G": 4,
+    "exploit_round": 250,
+    "p": 0.15,
+    "a": 0.2,
+    "rounds": 500
+   },
+   "seed": 6,
+   "result": {
+    "rate_honest": 0.29748148148148135,
+    "rate_attacker": -0.09540000000000019,
+    "advantage": -0.39288148148148155,
+    "detect": 0.12133333333333333,
+    "bad_per_1000": 87.86666666666666,
+    "bad_per_caught": 7.241758241758242,
+    "aud1_per_task": 0.14956666666666665,
+    "aud2_per_task": 0.027323333333333335,
+    "mgr_replacements": 7,
+    "attackers": 60,
+    "detect_post": 0.10733333333333334,
+    "bad_per_1000_post": 89.26666666666667
+   }
+  },
+  {
+   "name": "flat_cooldown",
+   "over": {
+    "arch": "flat",
+    "D": 5.0,
+    "p": 0.05,
+    "q": 0.25,
+    "delay": 50,
+    "a": 0.0,
+    "rounds": 800
+   },
+   "seed": 7,
+   "result": {
+    "rate_honest": 0.3000000000000042,
+    "rate_attacker": 0.2916354166666692,
+    "advantage": -0.008364583333335007,
+    "detect": 0.05101763907734057,
+    "bad_per_1000": 15.13882305066549,
+    "bad_per_caught": 18.601063829787233,
+    "aud1_per_task": 0.0496373305973493,
+    "aud2_per_task": 0.0,
+    "mgr_replacements": 0,
+    "attackers": 60
+   }
+  },
+  {
+   "name": "no_attackers",
+   "over": {
+    "arch": "flat",
+    "f_att": 0.0,
+    "p": 0.1,
+    "rounds": 300
+   },
+   "seed": 8,
+   "result": {
+    "rate_honest": 0.2999999999999984,
+    "rate_attacker": null,
+    "advantage": null,
+    "detect": null,
+    "bad_per_1000": 0.0,
+    "bad_per_caught": null,
+    "aud1_per_task": 0.09925,
+    "aud2_per_task": 0.0,
+    "mgr_replacements": 0,
+    "attackers": 0
+   }
+  }
+ ]
+}
