@@ -1,0 +1,7 @@
+defence,n_menu,baseline_p,baseline_insecure,worst_case_p,worst_insecure,premium,best_response_below_worst_p,best_response_adv_below,best_response_at_baseline_p,best_response_adv_at_baseline_p,targeted_is_best_response
+flat,5,0.09656,False,0.09656,False,0.0,q=1.0,0.023598999999999443,q=0.1,-0.0021625000000001894,False
+hier_cross_in,41,0.09656,False,0.11954,False,0.022979999999999987,"q=0.05,dens=0.3,targeted",0.0005130000000001355,"q=1.0,dens=1.0",0.12322233333333026,True
+hier_cross_tr,21,0.09656,False,0.09656,False,0.0,"spread,q=1",0.023760833333332752,"q=0.05,dens=0.3",-0.0012176666666667778,False
+sup2_in,41,0.08891,False,0.11188,False,0.02296999999999999,"q=0.25,dens=0.5,targeted",0.00016450000000011732,"q=1.0,dens=1.0",0.1131181666666635,True
+sup2_tr,21,0.09274,False,0.09274,False,0.0,"q=0.1,dens=0.8",0.0004506666666666104,"q=0.05,dens=0.8",-0.0017000000000000626,False
+sup3_in,41,0.08891,False,0.10422,False,0.01530999999999999,"q=1.0,dens=1.0",0.005930666666664719,"q=1.0,dens=1.0",0.10618299999999711,False

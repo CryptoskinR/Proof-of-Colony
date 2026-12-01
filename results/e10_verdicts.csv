@@ -1,0 +1,3 @@
+hypothesis,verdict,detail
+H10a,refuted,"sup2_in: baseline p 0.089, worst-case p 0.112 (premium +0.023; insecure=False); best response below worst p: q=0.25,dens=0.5,targeted; best response at baseline p: q=1.0,dens=1.0"
+H10b,refuted,"hier_cross_in: baseline p 0.097, worst-case p 0.120 (premium +0.023); best response below worst p: q=0.05,dens=0.3,targeted"

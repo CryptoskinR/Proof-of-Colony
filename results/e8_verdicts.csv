@@ -1,0 +1,4 @@
+hypothesis,verdict,detail
+H8a,supported,"unlinkable, r=inf: advantage independent of delay and equal to the linkable delay=0 value in all (scenario, D) cells"
+H8b,refuted,clustered effect (r<=1) fails; spread no-effect fails; clustered D=5 r=0.25: -0.609±0.003 | clustered D=5 r=1.0: -0.333±0.005 | clustered D=10 r=0.25: -0.207±0.004 | clustered D=10 r=1.0: -0.112±0.006 | clustered D=20 r=0.25: +0.597±0.007 | clustered D=20 r=1.0: +0.330±0.008 | spread D=5 r=0.25: -0.232±0.006 | spread D=5 r=1.0: -0.017±0.003 | spread D=5 r=4.0: -0.000±0.000 | spread D=10 r=0.25: -0.079±0.004 | spread D=10 r=1.0: -0.011±0.006 | spread D=10 r=4.0: -0.001±0.001 | spread D=20 r=0.25: +0.226±0.010 | spread D=20 r=1.0: -0.000±0.010 | spread D=20 r=4.0: -0.001±0.001
+H8c,refuted,"finite K lowers advantage in all cells: False; ring_roi(D=5,10,20; spread, K=2000)= 1.563, 0.264, -0.385"

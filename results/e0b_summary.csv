@@ -1,0 +1,10 @@
+metric,value
+n_settings,57.0
+mean_abs_err_realised_prediction,0.0015611594240730535
+max_abs_err_realised_prediction,0.005905034722216429
+mean_abs_err_expected_all,0.01308997630486796
+mean_abs_err_expected_trusted_or_flat,0.0018354551060342996
+mean_abs_err_expected_in_subtree_spread,0.0015547865612116412
+mean_abs_err_expected_in_subtree_clustered,0.037615106508085555
+mean_abs_z_expected_in_subtree_clustered,0.9504184661652749
+sup_parent_trusted_spread_max_abs(detect-p),0.00012361111111108825

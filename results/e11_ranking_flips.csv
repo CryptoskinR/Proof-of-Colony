@@ -1,0 +1,43 @@
+factor,value,scenario,hier_cross_in-flat,hier_cross_tr-flat,hier_local-flat,sup2_tr-flat,hier_cross_tr-hier_cross_in,hier_cross_in-flat_flip,hier_cross_tr-flat_flip,hier_local-flat_flip,sup2_tr-flat_flip,hier_cross_tr-hier_cross_in_flip
+default,default,spread,same,same,same,better,same,False,False,False,False,False
+default,default,clustered_80,better,better,worse,better,same,False,False,False,False,False
+N (M=20 fixed),300,spread,same,same,same,better,same,False,False,False,False,False
+N (M=20 fixed),300,clustered_80,same,same,worse,better,same,True,True,False,False,False
+N (b=30 fixed),300,spread,better,same,same,better,same,True,False,False,False,False
+N (b=30 fixed),300,clustered_80,better,better,worse,better,same,False,False,False,False,False
+N (M=20 fixed),600,spread,same,same,same,better,same,False,False,False,False,False
+N (M=20 fixed),600,clustered_80,better,better,worse,better,same,False,False,False,False,False
+N (b=30 fixed),600,spread,same,same,same,better,same,False,False,False,False,False
+N (b=30 fixed),600,clustered_80,better,better,worse,better,same,False,False,False,False,False
+N (M=20 fixed),1200,spread,same,same,same,better,same,False,False,False,False,False
+N (M=20 fixed),1200,clustered_80,better,better,worse,better,same,False,False,False,False,False
+N (b=30 fixed),1200,spread,same,same,same,better,same,False,False,False,False,False
+N (b=30 fixed),1200,clustered_80,same,same,worse,better,same,True,True,False,False,False
+N (M=20 fixed),2400,spread,same,same,same,better,same,False,False,False,False,False
+N (M=20 fixed),2400,clustered_80,better,better,worse,better,same,False,False,False,False,False
+N (b=30 fixed),2400,spread,same,same,same,better,same,False,False,False,False,False
+N (b=30 fixed),2400,clustered_80,same,same,worse,better,same,True,True,False,False,False
+R,1.1,spread,same,same,same,better,same,False,False,False,False,False
+R,1.1,clustered_80,better,better,worse,better,same,False,False,False,False,False
+R,1.3,spread,same,same,same,better,same,False,False,False,False,False
+R,1.3,clustered_80,better,better,worse,better,same,False,False,False,False,False
+R,1.6,spread,same,same,same,better,same,False,False,False,False,False
+R,1.6,clustered_80,better,better,worse,better,same,False,False,False,False,False
+R,2.0,spread,same,same,same,better,same,False,False,False,False,False
+R,2.0,clustered_80,better,better,worse,better,same,False,False,False,False,False
+D,5,spread,same,same,same,better,same,False,False,False,False,False
+D,5,clustered_80,better,better,worse,better,same,False,False,False,False,False
+D,10,spread,same,same,same,better,same,False,False,False,False,False
+D,10,clustered_80,better,better,worse,better,same,False,False,False,False,False
+D,20,spread,same,same,same,better,same,False,False,False,False,False
+D,20,clustered_80,same,same,worse,better,same,True,True,False,False,False
+D,40,spread,same,same,same,better,same,False,False,False,False,False
+D,40,clustered_80,same,better,worse,better,same,True,False,False,False,False
+f_att,0.05,spread,same,same,same,better,same,False,False,False,False,False
+f_att,0.05,clustered_80,better,better,worse,better,same,False,False,False,False,False
+f_att,0.1,spread,same,same,same,better,same,False,False,False,False,False
+f_att,0.1,clustered_80,better,better,worse,better,same,False,False,False,False,False
+f_att,0.2,spread,same,same,same,better,same,False,False,False,False,False
+f_att,0.2,clustered_80,better,better,worse,better,same,False,False,False,False,False
+f_att,0.3,spread,same,same,same,better,same,False,False,False,False,False
+f_att,0.3,clustered_80,better,better,worse,better,same,False,False,False,False,False

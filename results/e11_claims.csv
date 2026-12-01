@@ -1,0 +1,10 @@
+claim,status,evidence,assumption
+"H11a: hier_cross (in_subtree, a=0.2) needs the same p as flat",fragile,"6 flips of 40 (setting, scenario) cells; non-D/R flips: N (M=20 fixed)=300/clustered_80, N (b=30 fixed)=300/spread, N (b=30 fixed)=1200/clustered_80, N (b=30 fixed)=2400/clustered_80; D/R flips: D=20/clustered_80, D=40/clustered_80","a (re-check rate), hosting, ring share and R/D (deposit-to-reward ratio)"
+hier_cross with trusted managers needs the same p as flat,fragile,"4 flips; N (M=20 fixed)=300/clustered_80, N (b=30 fixed)=1200/clustered_80, N (b=30 fixed)=2400/clustered_80, D=20/clustered_80","ring placement, hosting, N/b structure"
+hier_local needs more p than flat when the ring is clustered,robust,0 flips; none,"ring placement, hosting, N/b structure"
+sup_parent with trusted managers needs no more p than flat,robust,0 flips; none,"ring placement, hosting, N/b structure"
+hier_cross_in cheaper than flat at equal security (spread),fragile,"cheaper in 82% of the swept (k_cross, kappa) grid points",coordination weight k and kappa (both ASSUMED)
+hier_cross_in cheaper than flat at equal security (clustered_80),robust (always cheaper),"cheaper in 100% of the swept (k_cross, kappa) grid points",coordination weight k and kappa (both ASSUMED)
+hier_cross_tr cheaper than flat at equal security (spread),fragile,"cheaper in 82% of the swept (k_cross, kappa) grid points",coordination weight k and kappa (both ASSUMED)
+hier_local cheaper than flat at equal security (spread),fragile,"cheaper in 91% of the swept (k_local, kappa) grid points",coordination weight k and kappa (both ASSUMED)
+sup2_tr cheaper than flat at equal security (spread),robust (always cheaper),"cheaper in 100% of the swept (k_parent, kappa) grid points",coordination weight k and kappa (both ASSUMED)

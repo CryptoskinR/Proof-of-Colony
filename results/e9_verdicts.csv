@@ -1,0 +1,5 @@
+hypothesis,verdict,detail
+H9-val,supported,"classification accuracy 0.989 (all 180) / 1.000 (excluding 15 near-boundary cells, n=165); median |h*_sim-h*_pred| = 0.0018 (all 36), 0.0019 (h*_pred>0, n=35); max 0.0039"
+H9a,supported,lazy share 0.999±0.000; detection 0.0186 vs exogenous lazy=0 0.0919 (ratio 0.202)
+H9b,refuted,"(i) h=0.05,S_v=10: lazy share 0.999 -> still lazy (pred h*=0.084, sim h*=0.086); (ii) h*(5)/h*(20): sim 5.33 vs pred 5.69 -> holds"
+H9c,supported,min p: exogenous lazy=0 0.096; strategic h=0 0.468 (censored 0/10); strategic h=0.15 0.098
