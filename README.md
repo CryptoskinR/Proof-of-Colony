@@ -24,6 +24,7 @@
 ![Matplotlib](https://img.shields.io/badge/matplotlib-figures-00FF41?style=flat-square&labelColor=0D0D0D)
 ![Status](https://img.shields.io/badge/status-toy_model-00FF41?style=flat-square&labelColor=0D0D0D)
 ![License](https://img.shields.io/badge/license-MIT-00FF41?style=flat-square&labelColor=0D0D0D)
+
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24703640-00FF41?style=flat-square&labelColor=0D0D0D)](https://doi.org/10.5281/zenodo.24703640)
 
 </div>
@@ -91,7 +92,7 @@ Three conditions were tested for "hierarchy matches flat security at lower coord
     near it depend on the deposit D = 10 sitting close to break-even (swept in the sensitivity experiment).
 ```
 
-Of 23 pre-registered hypotheses, 11 were supported, 11 refuted and 1 mixed. Refuted ones include "genome inheritance makes local-verifier hierarchies worse" and "manager rotation repairs capture". Full tables: [`docs/REPORT.md`](docs/REPORT.md).
+Of 23 pre-registered hypotheses (20 hypothesis IDs, counting the sub-parts of H0b and H3b), 11 were supported, 11 refuted and 1 mixed; the full list with sources is in [`docs/HYPOTHESES.md`](docs/HYPOTHESES.md). Refuted ones include "genome inheritance makes local-verifier hierarchies worse" and "manager rotation repairs capture". Full tables: [`docs/REPORT.md`](docs/REPORT.md).
 
 ---
 
@@ -206,6 +207,7 @@ Experiments (wall time of the logged full run, single core):
 ├── docs/
 │   ├── REPORT.md              # results, verdicts, limitations
 │   ├── PREREG.md              # pre-registered hypotheses and decision rules
+│   ├── HYPOTHESES.md          # the 23 hypotheses and their verdicts, with sources
 │   ├── DESIGN.md              # mechanisms, equations, event order
 │   ├── ASSUMPTIONS.md         # assumption register
 │   ├── CHANGELOG.md           # changes to the original engine
