@@ -1,0 +1,20 @@
+{
+  "title": "Proof of Colony: flat vs hierarchical sampling verification (toy Monte-Carlo model)",
+  "upload_type": "software",
+  "description": "<p>An agent-based Monte-Carlo model of sampling-based verification in a decentralized compute network where the machine owner is the adversary. It compares flat auditing with a hierarchical 'colony' design (managers supervising workers, a Queen acting as central auditor, genome diversity, owner-staked penalties) under collusion, attacker clustering, corrupt managers, strategic verifier laziness, adaptive attackers and common-mode failure.</p><p>Toy model in abstract units; not a measurement of any real network. The engine, tests and documents were produced with AI assistance (Claude, Anthropic); the author is responsible for all claims.</p>",
+  "creators": [
+    {
+      "name": "Nazemi, Mohammad M.",
+      "orcid": "0000-0001-6718-915X"
+    }
+  ],
+  "license": "mit",
+  "access_right": "open",
+  "keywords": [
+    "decentralized AI",
+    "verifiable computation",
+    "sampling verification",
+    "economic security",
+    "Monte Carlo simulation"
+  ]
+}

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Proof of Colony: flat vs hierarchical sampling verification (toy Monte-Carlo model)"
+type: software
+version: 1.0.0
+authors:
+  - family-names: "Nazemi"
+    given-names: "Mohammad M."
+    orcid: "https://orcid.org/0000-0001-6718-915X"
+repository-code: "https://github.com/CryptoskinR/Proof-of-Colony"
+license: MIT
+abstract: >-
+  An agent-based Monte-Carlo model of sampling-based verification in a decentralized
+  compute network where the machine owner is the adversary. It compares flat auditing
+  with a hierarchical "colony" design (managers supervising workers, a Queen acting as
+  central auditor, genome diversity, owner-staked penalties) under collusion, attacker
+  clustering, corrupt managers, strategic verifier laziness, adaptive attackers and
+  common-mode failure. Toy model: abstract units, not a measurement of any real network.
+keywords:
+  - decentralized AI
+  - verifiable computation
+  - sampling verification
+  - economic security
+  - Monte Carlo simulation

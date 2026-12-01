@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.pytest_cache/
+# local cache of finished experiment cells and the log of a local full re-run
+results/.cache/
+/run_all_v2.log
