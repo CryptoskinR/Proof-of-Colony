@@ -24,7 +24,6 @@
 ![Matplotlib](https://img.shields.io/badge/matplotlib-figures-00FF41?style=flat-square&labelColor=0D0D0D)
 ![Status](https://img.shields.io/badge/status-toy_model-00FF41?style=flat-square&labelColor=0D0D0D)
 ![License](https://img.shields.io/badge/license-MIT-00FF41?style=flat-square&labelColor=0D0D0D)
-
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24703640-00FF41?style=flat-square&labelColor=0D0D0D)](https://doi.org/10.5281/zenodo.24703640)
 
 </div>
@@ -82,8 +81,10 @@ Three conditions were tested for "hierarchy matches flat security at lower coord
     at equal audit budget every architecture still delivers ~90 bad results per 1000
     when a 10% ring cheats on every task.
 [!] cost savings exist only through ASSUMED coordination weights; hierarchy never reduces audit compute.
-[!] a ring that fills whole subtrees defeats in-subtree managers even with re-checks (98 bad/1000):
-    re-hosting a captured manager cannot self-heal when every candidate host is in the ring.
+[!] a ring that fills whole subtrees keeps detection near 2% against in-subtree managers even with
+    re-checks, so at the equal-budget audit rate (p ~ 0.10) it stays profitable (~98 bad per 1000 if it
+    cheats); it is deterred only from p ~ 0.12 (E10: 0.097 -> 0.120), by slashing the hosts of replaced
+    managers (manager deposit D_m = 50, not swept), not by detection (docs/REVIEW.md, addendum)
 [!] "managers on trusted hardware" is a trusted-hardware assumption, which the owner-adversary
     setting itself calls into question; "audited managers" is the realistic route and is weaker.
 [!] strategic laziness is the dominant threat: without honeypots every architecture needs p ~ 0.47;
@@ -271,6 +272,6 @@ https://doi.org/10.5281/zenodo.24703640
 </tr>
 </table>
 
-MIT License · Mohammad M. Nazemi (Rumple Cryptoskin) · [ORCID](https://orcid.org/0000-0001-6718-915X) · [GitHub](https://github.com/CryptoskinR)
+MIT License · M. M. Nazemi (Rumple Cryptoskin) · [ORCID](https://orcid.org/0000-0001-6718-915X) · [GitHub](https://github.com/CryptoskinR)
 
 </div>
