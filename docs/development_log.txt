@@ -1,0 +1,11 @@
+# Excerpt of the commit log of the local development repository used while the extended engine and its experiments were built.
+# The repository itself is not published, so the hashes and the order below are documented, not independently verifiable.
+# Newest first. PREREG.md was committed before experiments_v2.py and before any result; its H9b(ii) wording was clarified once, before any E9 run.
+
+fc86575 v2 results, figures, verdicts, REPORT/DESIGN/ASSUMPTIONS/CHANGELOG/HANDOFF, run log
+562e214 experiments_v2.py (E0b,E0c,E3b,E6-E12), run_all_v2.sh; smoke-tested on tiny settings only
+19f5ee4 PREREG: clarify H9b(ii) wording (before any E9 run)
+4b662e7 PREREG.md: hypotheses, grids, decision rules (before any v2 experiment)
+6bdb860 token-bucket admission control
+e2988cb v2 engine (WP0-WP5 mechanisms) + tests; regression green; E0-E5 CSVs identical to v1
+251416b v1 baseline as received (unchanged)

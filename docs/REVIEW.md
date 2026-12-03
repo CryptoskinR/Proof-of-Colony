@@ -41,7 +41,7 @@ Documentation wording (process-specific references removed, terminology note), o
 
 ## Addendum (2026-12-01): whole-subtree capture and the manager deposit
 
-Reviewer's own sweep, not part of the experiment CSVs: `hier_cross`, in-subtree managers, ring fills whole subtrees (clustered, density 1.0), q = 1, re-check a = 0.2, N = 600, M = 20, 1000 rounds, 8 seeds (200–207), everything else default. Advantage is the ring's profit minus honest profit per round (secure when ≤ 0).
+Reviewer's own sweep, not part of the main experiment CSVs (raw values in `results/review_dm_sweep.csv`, reproduce exactly with `python tools/review_dm_sweep.py`; mean over the 8 seeds, standard errors 0.001–0.011 for the advantage and ≤ 0.0003 for detection): `hier_cross`, in-subtree managers, ring fills whole subtrees (clustered, density 1.0), q = 1, re-check a = 0.2, N = 600, M = 20, 1000 rounds, 8 seeds (200–207), everything else default. Advantage is the ring's profit minus honest profit per round (secure when ≤ 0).
 
 | D_m | p = 0.0998 | 0.11 | 0.12 | 0.13 | 0.16 |
 |---|---|---|---|---|---|

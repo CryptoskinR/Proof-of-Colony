@@ -24,6 +24,7 @@
 ![Matplotlib](https://img.shields.io/badge/matplotlib-figures-00FF41?style=flat-square&labelColor=0D0D0D)
 ![Status](https://img.shields.io/badge/status-toy_model-00FF41?style=flat-square&labelColor=0D0D0D)
 ![License](https://img.shields.io/badge/license-MIT-00FF41?style=flat-square&labelColor=0D0D0D)
+
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24703640-00FF41?style=flat-square&labelColor=0D0D0D)](https://doi.org/10.5281/zenodo.24703640)
 
 </div>
@@ -204,7 +205,8 @@ Experiments (wall time of the logged full run, single core):
 ├── experiments_v2.py          # extended experiments E0b ... E12
 ├── golden_baseline.json       # frozen outputs of the original engine
 ├── tests/                     # regression + mechanism tests
-├── results/                   # CSVs and figures of the full run
+├── tools/                     # reviewer's D_m sweep script
+├── results/                   # CSVs and figures of the full run (+ review_dm_sweep.csv)
 ├── docs/
 │   ├── REPORT.md              # results, verdicts, limitations
 │   ├── PREREG.md              # pre-registered hypotheses and decision rules
@@ -213,6 +215,7 @@ Experiments (wall time of the logged full run, single core):
 │   ├── ASSUMPTIONS.md         # assumption register
 │   ├── CHANGELOG.md           # changes to the original engine
 │   ├── REVIEW.md              # second-session review
+│   ├── development_log.txt    # commit log of the local development repository (not published)
 │   └── run_all_v2.log         # log of the full run
 ├── run_checks.sh
 ├── run_all_v2.sh
