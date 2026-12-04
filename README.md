@@ -25,7 +25,8 @@
 ![Status](https://img.shields.io/badge/status-toy_model-00FF41?style=flat-square&labelColor=0D0D0D)
 ![License](https://img.shields.io/badge/license-MIT-00FF41?style=flat-square&labelColor=0D0D0D)
 
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24703640-00FF41?style=flat-square&labelColor=0D0D0D)](https://doi.org/10.5281/zenodo.24703640)
+[![DOI](https://img.shields.io/badge/DOI_all_versions-10.5281%2Fzenodo.24703639-00FF41?style=flat-square&labelColor=0D0D0D)](https://doi.org/10.5281/zenodo.24703639)
+[![Preprint](https://img.shields.io/badge/preprint-10.5281%2Fzenodo.24798676-00FF41?style=flat-square&labelColor=0D0D0D)](https://doi.org/10.5281/zenodo.24798676)
 
 </div>
 
@@ -206,6 +207,7 @@ Experiments (wall time of the logged full run, single core):
 ├── golden_baseline.json       # frozen outputs of the original engine
 ├── tests/                     # regression + mechanism tests
 ├── tools/                     # reviewer's D_m sweep script
+├── paper/                     # preprint: LaTeX source, figures and the PDF as posted on Zenodo
 ├── results/                   # CSVs and figures of the full run (+ review_dm_sweep.csv)
 ├── docs/
 │   ├── REPORT.md              # results, verdicts, limitations
@@ -225,7 +227,7 @@ Experiments (wall time of the logged full run, single core):
 └── LICENSE
 ```
 
-> File names keep the suffix `_v2` for the extended engine generation; the release itself is v1.0.0.
+> File names keep the suffix `_v2` for the extended engine generation; the current release is v1.0.2.
 
 ---
 
@@ -245,16 +247,29 @@ Experiments (wall time of the logged full run, single core):
 
 ---
 
-## > CITE_THIS
-
-See [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button. Each tagged release is archived on Zenodo with a DOI.
-
-This release (v1.0.0): [`10.5281/zenodo.24703640`](https://doi.org/10.5281/zenodo.24703640)
+## > PREPRINT
 
 ```
-Nazemi, M. M. (2026). Proof of Colony: flat vs hierarchical sampling verification
-(toy Monte-Carlo model) (Version v1.0.0) [Software]. Zenodo.
-https://doi.org/10.5281/zenodo.24703640
+Nazemi, Mohammad M. (2026). Proof of Colony: Flat versus Hierarchical Sampling Verification
+When the Machine Owner Is the Adversary (preprint v1.0). Zenodo.
+https://doi.org/10.5281/zenodo.24798677      (all versions: 10.5281/zenodo.24798676)
+```
+
+The preprint describes the study, the three design conditions and the limitations. Its LaTeX source, the six figures and the PDF as posted are in [`paper/`](paper/). It cites code release v1.0.1 (`10.5281/zenodo.24768320`); the numbers in it come from `results/` and `docs/REPORT.md`.
+
+---
+
+## > CITE_THIS
+
+See [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button. Each tagged release is archived on Zenodo with its own DOI. To cite the software without naming a version, use the all-versions DOI:
+
+[`10.5281/zenodo.24703639`](https://doi.org/10.5281/zenodo.24703639)
+
+Version DOIs: v1.0.0 [`10.5281/zenodo.24703640`](https://doi.org/10.5281/zenodo.24703640), v1.0.1 [`10.5281/zenodo.24768320`](https://doi.org/10.5281/zenodo.24768320). The DOI of each later release is shown on its Zenodo record.
+
+```
+Nazemi, Mohammad M. (2026). Proof of Colony: flat vs hierarchical sampling verification
+(toy Monte-Carlo model) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24703639
 ```
 
 ---
@@ -275,6 +290,6 @@ https://doi.org/10.5281/zenodo.24703640
 </tr>
 </table>
 
-MIT License · M. M. Nazemi (Rumple Cryptoskin) · [ORCID](https://orcid.org/0000-0001-6718-915X) · [GitHub](https://github.com/CryptoskinR)
+MIT License · Mohammad M. Nazemi (Rumple Cryptoskin) · [ORCID](https://orcid.org/0000-0001-6718-915X) · [GitHub](https://github.com/CryptoskinR)
 
 </div>

@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Proof of Colony: flat vs hierarchical sampling verification (toy Monte-Carlo model)"
 type: software
-version: 1.0.0
-doi: 10.5281/zenodo.24703640
+version: 1.0.2
+doi: 10.5281/zenodo.24703639
 authors:
   - family-names: "Nazemi"
     given-names: "Mohammad M."
@@ -23,3 +23,13 @@ keywords:
   - sampling verification
   - economic security
   - Monte Carlo simulation
+references:
+  - type: article
+    status: preprint
+    title: "Proof of Colony: Flat versus Hierarchical Sampling Verification When the Machine Owner Is the Adversary"
+    authors:
+      - family-names: "Nazemi"
+        given-names: "Mohammad M."
+        orcid: "https://orcid.org/0000-0001-6718-915X"
+    year: 2026
+    doi: 10.5281/zenodo.24798677
