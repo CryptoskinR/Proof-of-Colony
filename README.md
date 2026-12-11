@@ -259,6 +259,16 @@ The preprint describes the study, the three design conditions and the limitation
 
 ---
 
+## > ARTICLES
+
+[+] Hackernoon (Decentralize AI Hackathon): [`Proof of Colony | Who Checks the Compute When Cheating Is Cheap but Audits Aren't`](https://hackernoon.com/proof-of-colony-who-checks-the-compute-when-cheating-is-cheap-but-audits-arent)
+
+[+] Medium (plain-English version): [`Proof of Colony: Who Checks the Checker? Cheating in Decentralized AI Compute in Plain English`](https://medium.com/@cryptoskinr/proof-of-colony-who-checks-the-checker-cheating-in-decentralized-ai-compute-in-plain-english-d7b6f6aab0bb)
+
+[!] the articles are summaries for a general audience; the preprint and this repository are the reference.
+
+---
+
 ## > CITE_THIS
 
 See [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button. Each tagged release is archived on Zenodo with its own DOI. To cite the software without naming a version, use the all-versions DOI:
