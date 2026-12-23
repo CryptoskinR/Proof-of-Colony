@@ -526,10 +526,10 @@ def e7_verdicts(df, pd):
     rows = []
     c = _cell(df, "sup2_in", "clustered_80", 0.0)
     rows.append(dict(hypothesis="H7a", verdict="supported" if c.insecure else "refuted",
-                     detail=f"sup2_in, a1=0, clustered_80: min p = {c.p_mean:.3f}±{c.p_se:.3f}, censored {int(c.n_censored)}/10 at p=1.0; detection at p {c.detect:.3f}"))
+                     detail=f"sup2_in, a1=0, clustered_80: min p = {c.p_mean:.3f}±{c.p_se:.3f}, censored {int(c.n_censored)}/{len(SEEDS10)} at p=1.0; detection at p {c.detect:.3f}"))
     for scen in ["clustered_50", "spread"]:
         c2 = _cell(df, "sup2_in", scen, 0.0)
-        rows.append(dict(hypothesis=f"H7a-extra ({scen})", verdict="info", detail=f"min p = {c2.p_mean:.3f}±{c2.p_se:.3f}, censored {int(c2.n_censored)}/10"))
+        rows.append(dict(hypothesis=f"H7a-extra ({scen})", verdict="info", detail=f"min p = {c2.p_mean:.3f}±{c2.p_se:.3f}, censored {int(c2.n_censored)}/{len(SEEDS10)}"))
     # H7b
     ok_i, det = True, []
     for a1 in [0.0, 0.05, 0.1]:
@@ -704,7 +704,7 @@ def e9_verdicts(df, hdf, mdf, pd):
     big = s0.insecure or s0.p_mean > 2 * exo.p_mean
     back = (not s15.insecure) and abs(s15.p_mean - exo.p_mean) <= 0.02
     rows.append(dict(hypothesis="H9c", verdict="supported" if (big and back) else "refuted",
-                     detail=f"min p: exogenous lazy=0 {exo.p_mean:.3f}; strategic h=0 {s0.p_mean:.3f} (censored {int(s0.n_censored)}/10); strategic h=0.15 {s15.p_mean:.3f}"))
+                     detail=f"min p: exogenous lazy=0 {exo.p_mean:.3f}; strategic h=0 {s0.p_mean:.3f} (censored {int(s0.n_censored)}/{len(SEEDS10)}); strategic h=0.15 {s15.p_mean:.3f}"))
     return pd.DataFrame(rows)
 
 
@@ -1013,7 +1013,7 @@ def exp12_integrated(outdir, plt, pd):
                         m, se = mean_se(v)
                         row[k], row[k + "_se"] = m, se
                     row.update({f"minp_{k}": v for k, v in r["minp"].items()})
-                    row["minp_insecure"] = r["minp"]["n_censored"] * 2 >= 10
+                    row["minp_insecure"] = r["minp"]["n_censored"] * 2 >= len(SEEDS10)
                     rows.append(row)
                     for s in SEEDS10:
                         per_rows.append(dict(scenario=scen, h=h, stack=stack, policy=pol, seed=s, bad_per_1000=per["bad"][s], advantage=per["adv"][s], cost_k1=per["cost_k1.0"][s]))
@@ -1244,7 +1244,7 @@ def claim_verdict(outdir, pd):
     worse_a = z.insecure or z.p_mean > a2c.p_mean + 2 * math.hypot(z.p_se, a2c.p_se)
     worse_t = z.insecure or z.p_mean > tr.p_mean + 2 * math.hypot(z.p_se, tr.p_se)
     rows.append(dict(part="Cond.2 managers audited or trusted", verdict="supported" if (worse_a and worse_t) else "refuted",
-                     evidence=f"sup2_in clustered_80: a1=0 min p {z.p_mean:.3f}±{z.p_se:.3f} (censored {int(z.n_censored)}/10) vs a1=0.2 {a2c.p_mean:.3f}±{a2c.p_se:.3f} vs trusted a1=0 {tr.p_mean:.3f}±{tr.p_se:.3f}"))
+                     evidence=f"sup2_in clustered_80: a1=0 min p {z.p_mean:.3f}±{z.p_se:.3f} (censored {int(z.n_censored)}/{len(SEEDS10)}) vs a1=0.2 {a2c.p_mean:.3f}±{a2c.p_se:.3f} vs trusted a1=0 {tr.p_mean:.3f}±{tr.p_se:.3f}"))
     raw = pd.read_csv(f"{outdir}/e6_raw.csv")
     def vec(pol, G, mu=0.05):
         q = raw[(raw.arch == "hier_cross") & (raw.policy == pol) & (raw.G == G) & (raw["mode"] == "blind_and_wrong") & raw.ring & (~raw.patch) & ((raw.mu == mu) | (pol == "random"))]

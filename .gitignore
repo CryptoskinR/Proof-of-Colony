@@ -7,3 +7,14 @@ venv/
 # local cache of finished experiment cells and the log of a local full re-run
 results/.cache/
 /run_all_v2.log
+
+# v1.1 local runs
+results_smoke/
+results_smoke.zip
+results_v1_1.zip
+results_v1_1/.cache/
+results_v1_1/replication30_*/.cache/
+results_v1_1/logs/
+
+# local smoke, mutation and patch files
+*.patch

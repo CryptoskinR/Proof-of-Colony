@@ -112,6 +112,24 @@ class Params:
     # --- WP5: adaptive attacker ---
     cheat_only_where_manager_corrupt: bool = False  # cheat only in subtrees whose manager the ring hosts
 
+    # ===================== v1.1 additions (all defaults = v1.0.2 behaviour) =====================
+    # (A) mgr_host also accepts "cross_subtree"
+    k_host: float = 0.5             # coordination weight of the parent audit under cross hosting [assumption]
+    # (B)
+    sanction_rule: str = "legacy"   # legacy | uniform (PREREG_v1_1 section 3)
+    # (C)
+    lineage: str = "issued"         # issued (v1.0.2) | chain (copy parent's genome w.p. 1-mu); meant for depth-3 trees only
+    # (D) acquired inheritable flaws ("drift")
+    acq_rate: float = 0.0           # per round: a clean agent drifts
+    inherit_drift: float = 1.0      # prob. a respawned child takes its supervisor's drift
+    respawn_rate: float = 0.0       # per round: an agent is replaced by a new one
+    spread_rate: float = 0.0        # per round: drift with prob. spread_rate * drifted share in scope
+    spread_scope: str = "subtree"   # subtree | global (global = the whole layer)
+    quarantine: str = "none"        # on exposure of a DRIFTED agent: none | self | lineage
+    rogue_rate: float = 0.0         # per round: a drifted manager spawns an unregistered (drifted) worker
+    registry_detect: float = 0.0    # prob. such a child is rejected at once
+    final_window: int = 500         # rounds averaged for the drift outcomes
+
 
 # coordination-cost weights per FIRST-LEVEL audit, relative to a global audit (assumption!)
 COORD_W = {"flat": 1.0, "hier_local": 0.1, "hier_cross": 0.5, "sup_parent": 0.1}
@@ -170,6 +188,37 @@ def _issue_genomes(P: Params, mgr_genome, rng2, b):
     return out
 
 
+def pick_outside(ids, g, size, N):
+    """For block number ids (block length `size`) a uniform node OUTSIDE that block."""
+    return ((ids + 1) * size + g.integers(0, N - size, ids.size)) % N
+
+
+def child_genomes(parent, G, mu, g):
+    """lineage="chain": copy the parent's genome w.p. 1-mu, else uniform in {0..G-1}."""
+    mut = g.random(parent.size) < mu
+    return np.where(mut, g.integers(0, G, parent.size), parent)
+
+
+def descendants(kind, ids, b, g2, depth3):
+    """(manager ids, worker ids) below the agents `ids` of kind "s" (super-manager) or "m" (manager)."""
+    ids = np.asarray(ids, np.int64)
+    if kind == "s":
+        assert depth3
+        mids = (ids[:, None] * g2 + np.arange(g2)).ravel()
+    else:
+        mids = ids
+    workers = (mids[:, None] * b + np.arange(b)).ravel()
+    return (mids if kind == "s" else np.zeros(0, np.int64)), workers
+
+
+def validate(P: Params):
+    assert P.mgr_host in ("in_subtree", "trusted", "cross_subtree"), P.mgr_host
+    assert P.sanction_rule in ("legacy", "uniform"), P.sanction_rule
+    assert P.lineage in ("issued", "chain"), P.lineage
+    assert P.spread_scope in ("subtree", "global"), P.spread_scope
+    assert P.quarantine in ("none", "self", "lineage"), P.quarantine
+
+
 def _d_realised(P: Params, is_att, host, A, b):
     """Closed-form per-cheat detection probability for the REALISED placement/hosting
     (a=0, lazy=0, q=1, no churn). Mean over ring nodes. Used by P.diag and by E0b."""
@@ -185,7 +234,7 @@ def _d_realised(P: Params, is_att, host, A, b):
         ver = 1.0 - (A - K) / (N - b)
     else:                                                  # sup_parent: the verifier IS the manager
         ver = np.ones(K.size)
-    if P.arch != "flat" and P.mgr_host == "in_subtree":
+    if P.arch != "flat" and P.mgr_host != "trusted":
         mok = 1.0 - is_att[host][s_of].astype(float)
     else:
         mok = np.ones(K.size)
@@ -193,8 +242,13 @@ def _d_realised(P: Params, is_att, host, A, b):
 
 
 def simulate(P: Params) -> dict:
+    validate(P)
     rng = np.random.default_rng(P.seed)
     rng2 = np.random.default_rng([P.seed, 1])   # v2 stream: only drawn from when a v2 feature is enabled
+    rng3 = np.random.default_rng([P.seed, 3])   # v1.1 drift
+    rng4 = np.random.default_rng([P.seed, 4])   # v1.1 cross-subtree hosting
+    rng5 = np.random.default_rng([P.seed, 5])   # v1.1 lineage
+    rng7 = np.random.default_rng([P.seed, 7])   # v1.1 rogue respawn (own stream: rejected children change nothing)
     N, M = P.N, P.M
     assert N % M == 0 and N // M >= 3
     b = N // M
@@ -204,7 +258,11 @@ def simulate(P: Params) -> dict:
         assert P.tree_depth in (2, 3)
     if depth3:
         assert M % P.M2 == 0 and N % P.M2 == 0
-    in_sub = P.mgr_host == "in_subtree"
+    hosted = P.mgr_host != "trusted"          # the manager runs on a node owner's machine (ring possible)
+    cross_h = P.mgr_host == "cross_subtree"
+    uni = P.sanction_rule == "uniform"
+    chain = P.lineage == "chain"
+    dfeat = P.acq_rate > 0 or P.respawn_rate > 0 or P.rogue_rate > 0
 
     # --- attacker placement -------------------------------------------------
     A = int(round(P.f_att * N))
@@ -238,6 +296,32 @@ def simulate(P: Params) -> dict:
         sm_host = np.arange(P.M2) * nb2 + rng2.integers(0, nb2, P.M2)
         sm_genome = rng2.integers(0, P.G, P.M2)
         sm_patched = np.zeros(P.M2, bool)
+    g2 = M // P.M2 if depth3 else M
+    nb2 = N // P.M2 if depth3 else N
+
+    def sm_collides(g):                              # super-manager on the same node as one of its managers
+        return bool((host[g * g2:(g + 1) * g2] == sm_host[g]).any())
+
+    if cross_h:
+        host = pick_outside(np.arange(M), rng4, b, N)
+        if depth3:
+            sm_host = pick_outside(np.arange(P.M2), rng4, nb2, N)
+            for g in range(P.M2):
+                while sm_collides(g):
+                    sm_host[g] = pick_outside(np.array([g]), rng4, nb2, N)[0]
+        if d_diag is not None:
+            d_diag = _d_realised(P, is_att, host, A, b)
+    if chain:                                        # Queen -> (super-manager) -> manager -> worker
+        if depth3:
+            mgr_genome = child_genomes(np.repeat(sm_genome, g2), P.G, P.mu, rng5)
+        ver_genome = child_genomes(np.repeat(mgr_genome, b), P.G, P.mu, rng5)
+    dw, dm, ds = np.zeros(N, bool), np.zeros(M, bool), np.zeros(P.M2 if depth3 else 0, bool)
+    # mslash / mslash_honest count slashes of managers AND super-managers (outputs mgr_slashed_n, mgr_slashed_honest_n);
+    # learner_exposed counts first-level managers only, because only they learn.
+    cnt = dict(reissued=0, respawns=0, rogue_spawned=0, rogue_accepted=0, mslash=0, mslash_honest=0,
+               learner_exposed=0, host_viol=0, self_viol=0)
+    fin = dict(rounds=0, w=0.0, m=0.0, s=0.0, tasks=0.0, bad=0.0, ev=0.0, caught=0.0)
+    round_w, round_m = np.zeros(N, bool), np.zeros(M, bool)     # agents re-issued this round
     ca_ring = (A / N) if not P.ca_trusted else 0.0   # prob. an untrusted CA verdict is a ring verdict
 
     cool = np.zeros(N, np.int64)
@@ -255,6 +339,8 @@ def simulate(P: Params) -> dict:
     lz_hist = []
     lazy_mgr = P.lazy if P.lazy_mgr < 0 else P.lazy_mgr
     S_v = P.lam * P.D
+    learn_mgr = sa and uni                           # PREREG_v1_1 s.3: managers learn from the slashes applied
+    S_learn = P.lam * P.D_m if learn_mgr else S_v
     no_comp = np.zeros(N, bool)
     acct = {"reward": 0.0, "work": 0.0, "slash": 0.0}   # accounting identity (diag only)
 
@@ -274,14 +360,18 @@ def simulate(P: Params) -> dict:
             ok &= rng.random(v.size) >= P.lazy  # lazy honest verifiers rubber-stamp
         if exploited:
             ok &= ~vcomp[v]                   # compromised genome approves everything
+        if dfeat:
+            ok &= ~dw[v]                      # drifted verifier approves everything
         return ok
 
     def mgr_bad(exploited):
         bad = np.zeros(M, bool)
-        if in_sub:
+        if hosted:
             bad |= is_att[host]               # manager hosted on an attacker node is corrupt
         if exploited:
             bad |= (mgr_genome == 0) & ~mgr_patched
+        if dfeat:
+            bad |= dm
         return bad
 
     def penalize(nodes, amount):
@@ -304,36 +394,163 @@ def simulate(P: Params) -> dict:
                     pending[u[ringu]] = True
             cool[u] = d
 
+    def new_worker_genomes(ids, g):
+        if chain:
+            return child_genomes(mgr_genome[ids // b], P.G, P.mu, rng5)
+        if P.genome_policy == "random":
+            return g.integers(0, P.G, ids.size)
+        par = mgr_genome[ids // b]
+        cand = child_genomes(par, P.G, P.mu, g)
+        if P.genome_policy == "diverse" and P.G > 1:
+            cand = np.where(cand == par, (par + 1 + g.integers(0, P.G - 1, ids.size)) % P.G, cand)
+        return cand
+
+    def reissue_workers(ids, patch_on, g):
+        if ids.size:
+            ver_genome[ids] = new_worker_genomes(ids, g)
+            ver_patched[ids] = patch_on
+            dw[ids] = False
+
+    def cross_mgr_hosts(ids):
+        h = pick_outside(ids, rng4, b, N)
+        if depth3:
+            for j, i in enumerate(ids):
+                while h[j] == sm_host[i // g2]:
+                    h[j] = pick_outside(np.array([i]), rng4, b, N)[0]
+        return h
+
+    def cross_sm_hosts(ids):
+        h = pick_outside(ids, rng4, nb2, N)
+        for j, g in enumerate(ids):
+            while (host[g * g2:(g + 1) * g2] == h[j]).any():
+                h[j] = pick_outside(np.array([g]), rng4, nb2, N)[0]
+        return h
+
     def replace_agents(kind, ids, patch_on, exploited):
-        """Replace manager (kind 'm') or super-manager ('s') agents: sanctions by FIXED rule.
-        Host owner slashed lam*D_m if ring-hosted (legacy rule); with legacy_quirks=False also if the
-        agent was merely lazy (negligent); exploit-compromised honest hosts are slashed only if exploit_mgr_slash."""
+        """Replace exposed manager ('m') or super-manager ('s') agents; sanctions by FIXED rule.
+        legacy : host owner slashed lam*D_m if ring-hosted; with legacy_quirks=False also if merely lazy.
+        uniform: host owner slashed lam*D_m unless the cause is a bug (genome flaw, drift) or hosting is trusted;
+                 a ring-hosted manager is slashed even if also flawed (PREREG_v1_1 s.3).
+        quarantine applies when the cause is drift (and the host is not ring). Returns slashes of honest, unflawed hosts."""
         nonlocal mgr_replacements, sm_replacements
         if ids.size == 0:
-            return
+            return 0
         if kind == "m":
-            hosts, gen, pat = host[ids], mgr_genome[ids], mgr_patched[ids]
+            hosts, gen, pat, drf = host[ids], mgr_genome[ids], mgr_patched[ids], dm[ids] if dfeat else None
         else:
-            hosts, gen, pat = sm_host[ids], sm_genome[ids], sm_patched[ids]
-        ring_h = is_att[hosts] & (in_sub or (P.legacy_quirks and not sa))   # legacy slashed ring 'hosts' even when trusted
+            hosts, gen, pat, drf = sm_host[ids], sm_genome[ids], sm_patched[ids], ds[ids] if dfeat else None
+        ring_h = is_att[hosts] & (hosted or (P.legacy_quirks and not sa))  # legacy slashed ring 'hosts' even when trusted
         comp_h = (gen == 0) & ~pat & exploited
-        if P.legacy_quirks:
-            slash = ring_h.copy()
+        drift_h = drf if dfeat else np.zeros(ids.size, bool)
+        if dfeat and P.quarantine == "none":
+            keep = ~(drift_h & ~ring_h)
+            ids, hosts, ring_h, comp_h, drift_h = ids[keep], hosts[keep], ring_h[keep], comp_h[keep], drift_h[keep]
+            if ids.size == 0:
+                return 0
+        if uni:
+            slash = (ring_h | (~comp_h & ~drift_h)) if hosted else np.zeros(ids.size, bool)
         else:
-            slash = ring_h | (~ring_h & ~comp_h)
-        if P.exploit_mgr_slash:
-            slash |= comp_h
+            if P.legacy_quirks:
+                slash = ring_h.copy()
+            else:
+                slash = ring_h | (~ring_h & ~comp_h & ~drift_h)
+            if P.exploit_mgr_slash:
+                slash |= comp_h
+        n_honest = int((slash & ~ring_h & ~comp_h & ~drift_h).sum())
+        cnt["mslash"] += int(slash.sum())
+        cnt["mslash_honest"] += n_honest
         penalize(hosts[slash], P.lam * P.D_m)
         if kind == "m":
-            host[ids] = ids * b + rng2.integers(0, b, ids.size) if sa else ids * b + rng.integers(0, b, ids.size)
+            if cross_h:
+                host[ids] = cross_mgr_hosts(ids)
+                (rng2 if sa else rng).integers(0, b, ids.size)        # keep the other draws aligned across hostings
+            else:
+                host[ids] = ids * b + rng2.integers(0, b, ids.size) if sa else ids * b + rng.integers(0, b, ids.size)
             mgr_genome[ids] = rng2.integers(0, P.G, ids.size) if sa else rng.integers(0, P.G, ids.size)
+            if chain and depth3:
+                mgr_genome[ids] = child_genomes(sm_genome[ids // g2], P.G, P.mu, rng5)
             mgr_patched[ids] = patch_on
+            dm[ids] = False
+            round_m[ids] = True
             mgr_replacements += ids.size
         else:
-            sm_host[ids] = ids * nb2 + rng2.integers(0, nb2, ids.size)
+            if cross_h:
+                rng2.integers(0, nb2, ids.size)
+                sm_host[ids] = cross_sm_hosts(ids)
+            else:
+                sm_host[ids] = ids * nb2 + rng2.integers(0, nb2, ids.size)
             sm_genome[ids] = rng2.integers(0, P.G, ids.size)
             sm_patched[ids] = patch_on
+            ds[ids] = False
+            cnt["reissued"] += ids.size
             sm_replacements += ids.size
+        if dfeat and P.quarantine == "lineage" and drift_h.any():
+            mids, wids = descendants(kind, ids[drift_h], b, g2, depth3)
+            if mids.size:
+                mids = mids.copy()
+                if cross_h:
+                    host[mids] = cross_mgr_hosts(mids)
+                else:
+                    host[mids] = mids * b + rng3.integers(0, b, mids.size)
+                mgr_genome[mids] = (child_genomes(sm_genome[mids // g2], P.G, P.mu, rng5) if chain
+                                    else rng3.integers(0, P.G, mids.size))
+                mgr_patched[mids] = patch_on
+                dm[mids] = False
+                round_m[mids] = True
+            reissue_workers(wids, patch_on, rng3)
+            round_w[wids] = True
+        return n_honest
+
+    def drift_step(patch_on):
+        """Acquisition + spread (from the state before the step), then respawn top-down, then rogue spawns."""
+        if P.acq_rate > 0 or P.spread_rate > 0:
+            glob_s = P.spread_scope == "global"
+            sh_w = np.full(N, dw.mean()) if glob_s else np.repeat(dw.reshape(M, b).mean(1), b)
+            sh_m = np.full(M, dm.mean()) if glob_s else np.repeat(dm.reshape(M // g2, g2).mean(1), g2)
+            sh_s = np.full(ds.size, ds.mean() if ds.size else 0.0)
+            for state, share in ((dw, sh_w), (dm, sh_m), (ds, sh_s)):
+                if state.size:
+                    prob = 1.0 - (1.0 - P.acq_rate) * (1.0 - P.spread_rate * share)
+                    state |= rng3.random(state.size) < prob
+        if P.respawn_rate > 0:
+            if depth3:                                       # super-managers: issued clean by the Queen
+                ids = np.nonzero(rng3.random(P.M2) < P.respawn_rate)[0]
+                if ids.size:
+                    sm_host[ids] = cross_sm_hosts(ids) if cross_h else ids * nb2 + rng3.integers(0, nb2, ids.size)
+                    sm_genome[ids] = rng3.integers(0, P.G, ids.size)
+                    sm_patched[ids] = patch_on
+                    ds[ids] = False
+                    cnt["respawns"] += ids.size
+            resp = rng3.random(M) < P.respawn_rate
+            inh = rng3.random(M) < P.inherit_drift
+            ids = np.nonzero(resp)[0]
+            if ids.size:
+                dm[ids] = (ds[ids // g2] & inh[ids]) if depth3 else False
+                host[ids] = cross_mgr_hosts(ids) if cross_h else ids * b + rng3.integers(0, b, ids.size)
+                mgr_genome[ids] = (child_genomes(sm_genome[ids // g2], P.G, P.mu, rng5) if (chain and depth3)
+                                   else rng3.integers(0, P.G, ids.size))
+                mgr_patched[ids] = patch_on
+                cnt["respawns"] += ids.size
+            resp = rng3.random(N) < P.respawn_rate
+            inh = rng3.random(N) < P.inherit_drift
+            ids = np.nonzero(resp)[0]
+            if ids.size:
+                child = np.repeat(dm, b)[ids] & inh[ids]
+                reissue_workers(ids, patch_on, rng3)
+                dw[ids] = child
+                cnt["respawns"] += ids.size
+        if P.rogue_rate > 0:
+            spawn = dm & (rng7.random(M) < P.rogue_rate)
+            slot = rng7.integers(0, b, M)
+            rejected = rng7.random(M) < P.registry_detect
+            cnt["rogue_spawned"] += int(spawn.sum())
+            ids = (np.arange(M) * b + slot)[spawn & ~rejected]
+            if ids.size:
+                ver_genome[ids] = (child_genomes(mgr_genome[ids // b], P.G, P.mu, rng7) if chain
+                                   else rng7.integers(0, P.G, ids.size))
+                ver_patched[ids] = patch_on
+                dw[ids] = True
+                cnt["rogue_accepted"] += ids.size
 
     # --- counters (index 0 = before exploit, 1 = after) ---------------------
     keys = ["tasks", "cheated", "caught", "bad", "aud1", "aud2", "wrong", "wcaught", "badw", "hp", "l2",
@@ -358,6 +575,12 @@ def simulate(P: Params) -> dict:
             if depth3:
                 sm_patched |= (sm_genome == 0) & ~sm_patched & (rng2.random(P.M2) < P.patch_rate)
             vcomp = (ver_genome == 0) & ~ver_patched
+        if dfeat:
+            round_w[:] = False
+            round_m[:] = False
+            drift_step(patch_on)
+            if exploited:
+                vcomp = (ver_genome == 0) & ~ver_patched
         cooling = cool > 0
         inactive = cooling
         if feat3:
@@ -382,19 +605,29 @@ def simulate(P: Params) -> dict:
 
         cheated = is_att[idx] & (rng.random(n) < P.q)
         if P.cheat_only_where_manager_corrupt and P.arch != "flat":   # WP5 targeted cheating
-            ring_m = is_att[host] if in_sub else np.zeros(M, bool)
+            ring_m = is_att[host] if hosted else np.zeros(M, bool)
             cheated &= ring_m[idx // b]
         cost = np.where(cheated, 0.0, P.c_h)
         wrong = np.zeros(n, bool)
         if exploited and P.exploit_mode == "blind_and_wrong":          # WP1: compromised honest workers err
             wrong = (~is_att[idx]) & vcomp[idx] & (rng2.random(n) < P.f_bug)
+        if dfeat:                                                       # drifted honest workers err too
+            wrong |= (~is_att[idx]) & dw[idx] & (rng3.random(n) < P.f_bug)
 
         if P.churn > 0 and P.arch != "flat":
             ch = np.nonzero(rng.random(M) < P.churn)[0]
             if ch.size:
-                host[ch] = ch * b + rng.integers(0, b, ch.size)
+                if cross_h:
+                    rng.integers(0, b, ch.size)
+                    host[ch] = cross_mgr_hosts(ch)
+                else:
+                    host[ch] = ch * b + rng.integers(0, b, ch.size)
         if P.arch != "flat" and math.isfinite(P.rotation_period) and t > 0 and t % int(P.rotation_period) == 0:
-            host[:] = np.arange(M) * b + rng2.integers(0, b, M)         # WP2 rotation
+            if cross_h:
+                rng2.integers(0, b, M)
+                host[:] = cross_mgr_hosts(np.arange(M))
+            else:
+                host[:] = np.arange(M) * b + rng2.integers(0, b, M)     # WP2 rotation
 
         audited = rng.random(n) < P.p
         n2 = nl2 = 0
@@ -428,6 +661,8 @@ def simulate(P: Params) -> dict:
             if P.strategic_lazy:
                 v1_lazy = rng2.random(n) < lz_x
                 vok = ~is_att[v1] & ~v1_lazy & ~vcomp[v1]
+                if dfeat:
+                    vok &= ~dw[v1]
             else:
                 vok = v_ok(v1, exploited)
             c1 = audited_real & cheated & vok & gate
@@ -447,6 +682,8 @@ def simulate(P: Params) -> dict:
                     wcaught[conflict[wrong[conflict]]] = True
                     gate_c = gate[conflict]
                     pv = conflict[gate_c]
+                    if dfeat:
+                        pv = pv[~dw[v1[pv]]]                # drift is a bug: never slashed
                     penalize(v1[pv], P.lam * P.D)       # verifier at fault
                     if v1_lazy is not None:
                         nlazy_exposed += int((v1_lazy[pv] & ~is_att[v1[pv]] & ~vcomp[v1[pv]]).sum())
@@ -460,6 +697,8 @@ def simulate(P: Params) -> dict:
                 hit = hp & ~vok                          # verifier approved a planted known-bad task
                 if not P.honeypot_hits_ring:
                     hit &= ~is_att[v1]
+                if dfeat:
+                    hit &= ~dw[v1]
                 penalize(v1[hit], S_v)
                 if v1_lazy is not None:
                     nlazy_exposed += int((hit & v1_lazy & ~is_att[v1] & ~vcomp[v1]).sum())
@@ -468,26 +707,32 @@ def simulate(P: Params) -> dict:
                 st["dil"][ph] += vok[audited].sum()
             if P.strategic_lazy:
                 chooser = audited & ~is_att[v1] & ~vcomp[v1]
+                if dfeat:
+                    chooser &= ~dw[v1]
                 nlazy_choose = int((chooser & v1_lazy).sum())
         else:  # ---- sup_parent: the manager (parent) audits its children --------------------------
             m = idx // b
-            ring_t = is_att[host[m]] if in_sub else np.zeros(n, bool)
+            ring_t = is_att[host[m]] if hosted else np.zeros(n, bool)
             comp_t = ((mgr_genome[m] == 0) & ~mgr_patched[m]) if exploited else np.zeros(n, bool)
             corrupt = ring_t | comp_t
+            drift_t = dm[m] if dfeat else np.zeros(n, bool)
+            if dfeat:
+                corrupt = corrupt | drift_t
             hp = None
             audited_real = audited
             if P.h > 0:
                 hp = audited & (rng2.random(n) < P.h)
                 audited_real = audited & ~hp
-            if P.strategic_lazy:
+            if P.strategic_lazy and not (uni and not hosted):     # uniform rule: trusted managers do not learn
                 v1_lazy = rng2.random(n) < lz_x
             elif lazy_mgr > 0:
                 v1_lazy = rng2.random(n) < lazy_mgr
             else:
                 v1_lazy = np.zeros(n, bool)
             vok = ~corrupt & ~v1_lazy
-            mb = float(((is_att[host] if in_sub else np.zeros(M, bool)) |
-                        ((mgr_genome == 0) & ~mgr_patched if exploited else np.zeros(M, bool))).mean())
+            mb = float(((is_att[host] if hosted else np.zeros(M, bool)) |
+                        ((mgr_genome == 0) & ~mgr_patched if exploited else np.zeros(M, bool)) |
+                        (dm if dfeat else False)).mean())
             c1 = audited_real & cheated & vok
             c1w = audited_real & wrong & vok
             caught = c1.copy()
@@ -513,10 +758,12 @@ def simulate(P: Params) -> dict:
                 else:
                     nl2 += int(sel1.sum())
                     s = m // g2
-                    s_ring = is_att[sm_host[s]] if in_sub else np.zeros(n, bool)
+                    s_ring = is_att[sm_host[s]] if hosted else np.zeros(n, bool)
                     s_comp = ((sm_genome[s] == 0) & ~sm_patched[s]) if exploited else np.zeros(n, bool)
                     s_lazy = (rng2.random(n) < P.lazy) if P.lazy > 0 else np.zeros(n, bool)
                     sok = ~(s_ring | s_comp) & ~s_lazy
+                    if dfeat:
+                        sok &= ~ds[s]
                     conf1 = sel1 & bad_task & sok
                     af_m |= conf1
                     conf |= conf1
@@ -535,23 +782,36 @@ def simulate(P: Params) -> dict:
                 conf |= confd
             caught[conf & cheated] = True
             wcaught[conf & wrong] = True
-            if af_m.any():
-                replace_agents("m", np.unique(m[af_m]), patch_on, exploited)
-            if af_s.any():
-                replace_agents("s", np.unique((m // g2)[af_s]), patch_on, exploited)
+            hit = None
             if hp is not None:
                 hit = hp & ~vok
                 if not P.honeypot_hits_ring:
                     hit &= ~ring_t
-                if in_sub:
-                    penalize(host[m[hit]], S_v)
+            nslashed_honest = 0
+            if uni:                                   # conflicts and honeypot hits: one sanction per manager per round
+                exposed = m[af_m] if hit is None else np.concatenate([m[af_m], m[hit]])
+                if exposed.size:
+                    nslashed_honest = replace_agents("m", np.unique(exposed), patch_on, exploited)
+                if af_s.any():
+                    replace_agents("s", np.unique((m // g2)[af_s]), patch_on, exploited)
+            else:
+                if af_m.any():
+                    replace_agents("m", np.unique(m[af_m]), patch_on, exploited)
+                if af_s.any():
+                    replace_agents("s", np.unique((m // g2)[af_s]), patch_on, exploited)
+                if hit is not None and hosted:
+                    penalize(host[m[hit & ~drift_t]], S_v)
             if P.strategic_lazy:
                 chooser = audited & ~corrupt
                 nlazy_choose = int((chooser & v1_lazy).sum())
-                nlazy_exposed += int((conf & af_m & v1_lazy & ~corrupt).sum())
-                if hp is not None:
-                    nlazy_exposed += int((hit & v1_lazy & ~corrupt).sum())
-            if fee_on and in_sub:
+                if uni:                               # learners use exactly the slashes applied
+                    nlazy_exposed = nslashed_honest
+                    cnt["learner_exposed"] += nlazy_exposed
+                else:
+                    nlazy_exposed += int((conf & af_m & v1_lazy & ~corrupt).sum())
+                    if hit is not None:
+                        nlazy_exposed += int((hit & v1_lazy & ~corrupt).sum())
+            if fee_on and hosted:
                 np.add.at(vnet, host[m[audited]], P.verifier_fee - P.c_v * vok[audited])
                 st["dil"][ph] += vok[audited].sum()
             elif fee_on:
@@ -563,11 +823,33 @@ def simulate(P: Params) -> dict:
         acct["work"] += cost.sum()
         penalize(idx[caught], P.lam * P.D)
 
-        if P.strategic_lazy:                    # replicator step on realised outcomes (class-level estimates)
+        if dfeat:
+            if P.quarantine != "none" and wcaught.any():          # a drifted worker is exposed by a caught wrong result
+                ex = idx[wcaught]
+                ex = ex[dw[ex]]
+                reissue_workers(ex, patch_on, rng3)
+                round_w[ex] = True
+            cnt["reissued"] += int(round_w.sum()) + int(round_m.sum())
+            if t >= P.rounds - P.final_window:
+                fin["rounds"] += 1
+                fin["w"] += dw.mean()
+                fin["m"] += dm.mean()
+                fin["s"] += ds.mean() if ds.size else 0.0
+                fin["tasks"] += n
+                fin["bad"] += (cheated & ~caught).sum() + (wrong & ~wcaught).sum()
+                fin["ev"] += cheated.sum() + wrong.sum()
+                fin["caught"] += caught.sum() + wcaught.sum()
+        if P.diag and cross_h:
+            cnt["host_viol"] += int((host // b == np.arange(M)).sum())
+            if depth3:
+                cnt["host_viol"] += int((sm_host // nb2 == np.arange(P.M2)).sum())
+                cnt["self_viol"] += int((host == np.repeat(sm_host, g2)).sum())
+
+        if P.strategic_lazy and not (learn_mgr and not hosted):                    # replicator step on realised outcomes (class-level estimates)
             lz_aud = P.est_decay * lz_aud + nlazy_choose
             lz_exp = P.est_decay * lz_exp + nlazy_exposed
             pexp = lz_exp / lz_aud if lz_aud > 0 else 0.0
-            gain = (P.c_v - S_v * pexp) / max(P.c_v, 1e-9)   # (U_lazy - U_diligent)/c_v ; the fee cancels
+            gain = (P.c_v - S_learn * pexp) / max(P.c_v, 1e-9)   # (U_lazy - U_diligent)/c_v ; the fee cancels
             lz_x = float(min(0.999, max(0.001, lz_x + P.eta * lz_x * (1 - lz_x) * gain)))
             st["lazyaud"][ph] += nlazy_choose
         if math.isfinite(ring_cap) and ring_cap <= 0 and ring_retired_at < 0:
@@ -596,6 +878,11 @@ def simulate(P: Params) -> dict:
             win["comp"][w] += vcomp.mean()
             win["lazy"][w] += lz_x
             win["rounds"][w] += 1
+            if dfeat:
+                for key, state in (("drift_w", dw), ("drift_m", dm), ("drift_s", ds)):
+                    if key not in win:
+                        win[key] = np.zeros(nW)
+                    win[key][w] += state.mean() if state.size else 0.0
 
     hon = ~is_att
     rate_h = profit[hon].mean() / P.rounds
@@ -634,6 +921,20 @@ def simulate(P: Params) -> dict:
         out["ring_roi"] = net / P.ring_capital
         out["bad_per_capital"] = (tot["bad"]) / P.ring_capital
         out["ring_retired_round"] = ring_retired_at
+    if dfeat:                                            # new keys only when the feature is on
+        r_ = max(fin["rounds"], 1)
+        out["drift_w"], out["drift_m"], out["drift_s"] = fin["w"] / r_, fin["m"] / r_, fin["s"] / r_
+        out["bad_per_1000_final"] = 1000 * fin["bad"] / max(fin["tasks"], 1)
+        out["detect_final"] = fin["caught"] / fin["ev"] if fin["ev"] else np.nan
+        out["reissued"] = cnt["reissued"]
+        out["reissued_per_task"] = cnt["reissued"] / tot["tasks"]
+        out["respawns"] = cnt["respawns"]
+        out["rogue_spawned"], out["rogue_accepted"] = cnt["rogue_spawned"], cnt["rogue_accepted"]
+    if P.diag and cross_h:
+        out["host_violations"], out["self_audit_violations"] = cnt["host_viol"], cnt["self_viol"]
+    if P.diag and uni:
+        out["mgr_slashed_n"], out["mgr_slashed_honest_n"] = cnt["mslash"], cnt["mslash_honest"]
+        out["learner_exposed_n"], out["learner_S"] = cnt["learner_exposed"], S_learn
     if P.diag and A > 0:
         out["d_pred_realised"] = d_diag
         out["adv_pred_realised"] = P.c_h - d_diag * (P.R + P.lam * P.D)
@@ -670,6 +971,9 @@ def simulate(P: Params) -> dict:
                 "genome_share": win["comp"] / r,
                 "lazy_share": win["lazy"] / r,
             }
+            for key in ("drift_w", "drift_m", "drift_s"):
+                if key in win:
+                    out["trace"][key] = win[key] / r
     return out
 
 
@@ -687,6 +991,8 @@ def cost_per_task_v2(res: dict, P: Params, kappa: float) -> float:
         coord   = kappa c_v (w_arch aud1 + k_l2 aud_l2 + 1.0 aud_ca)
         honeypot production = c_h * (planted tasks per task)            (verifier fees are NOT included: transfers)"""
     w = {"flat": P.k_flat, "hier_local": P.k_local, "hier_cross": P.k_cross, "sup_parent": P.k_parent}[P.arch]
+    if P.arch == "sup_parent" and P.mgr_host == "cross_subtree":
+        w = P.k_host
     a1, l2, ca = res["aud1_per_task"], res.get("aud_l2_per_task", 0.0), res["aud2_per_task"]
     comp = P.c_v * (a1 + l2 + ca)
     coord = kappa * P.c_v * (w * a1 + P.k_l2 * l2 + 1.0 * ca)
@@ -769,7 +1075,12 @@ def theory_detection(P: Params) -> float:
             ver = 1.0 - (A - K) / (N - b)
         else:
             ver = 1.0
-        mok = 1.0 - K / b if (P.arch != "flat" and P.mgr_host == "in_subtree") else 1.0
+        if P.arch == "flat" or P.mgr_host == "trusted":
+            mok = 1.0
+        elif P.mgr_host == "in_subtree":
+            mok = 1.0 - K / b
+        else:                                             # cross: host uniform outside the own subtree
+            mok = 1.0 - (A - K) / (N - b)
         d += w * P.p * ver * mok
     return d
 
