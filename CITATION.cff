@@ -2,7 +2,8 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Proof of Colony: flat vs hierarchical sampling verification (toy Monte-Carlo model)"
 type: software
-version: 1.0.2
+version: 1.1.0
+date-released: 2026-12-24
 doi: 10.5281/zenodo.24703639
 authors:
   - family-names: "Nazemi"
@@ -15,8 +16,8 @@ abstract: >-
   compute network where the machine owner is the adversary. It compares flat auditing
   with a hierarchical "colony" design (managers supervising workers, a Queen acting as
   central auditor, genome diversity, owner-staked penalties) under collusion, attacker
-  clustering, corrupt managers, strategic verifier laziness, adaptive attackers and
-  common-mode failure. Toy model: abstract units, not a measurement of any real network.
+  clustering, corrupt managers, strategic verifier laziness, adaptive attackers,
+  common-mode failure, genome lineage and acquired inheritable flaws. Toy model: abstract units, not a measurement of any real network.
 keywords:
   - decentralized AI
   - verifiable computation
