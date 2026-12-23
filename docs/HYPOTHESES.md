@@ -33,3 +33,24 @@
 **Why the verdict CSVs have more rows.** The five `results/e*_verdicts.csv` files hold 29 rows in total: 15 are hypothesis rows (H6a-c, H7a-c, H8a-c, H9-val, H9a-c, H10a-b), the other 14 are detail rows (9 `H6b-cell` rows, 3 `accept:` acceptance checks, 2 `H7a-extra` info rows). The remaining 8 hypotheses (H0b-1..3, H0c, H3b-1..2, H11a-b) are reported in `REPORT.md`, not in those files. 15 + 8 = 23.
 
 The claim-level verdicts (conditions 1-3 and the overall claim, `results/claim_verdict.csv`) are separate from this list and are not counted in it.
+
+## v1.1.0 (PREREG_v1_1.md; verdicts in `results_v1_1/verdicts.csv`)
+
+| ID | Kind | Verdict |
+|---|---|---|
+| H12a | sanity | supported |
+| H12b | hypothesis | refuted |
+| H12c | hypothesis | supported |
+| H12d | hypothesis | supported |
+| H13a | sanity | supported |
+| H13b | hypothesis | supported |
+| H13c | hypothesis | supported |
+| H14 | hypothesis | inconclusive |
+| H15a | hypothesis | uninformative |
+| H15b | hypothesis | uninformative |
+| H15d | hypothesis | uninformative |
+| H15e | hypothesis | uninformative |
+| H15f | hypothesis | uninformative |
+
+**Tally of hypotheses: 4 supported, 1 refuted, 1 inconclusive, 5 uninformative** (plus 2 sanity items, both supported).
+The label H15c is unused: it was turned into a code test before implementation.

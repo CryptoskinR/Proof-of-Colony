@@ -1,5 +1,22 @@
 # CHANGELOG — edits to legacy (v1) code
 
+## v1.1.0 (2026-12-24)
+Results: `docs/REPORT_v1_1.md`, data in `results_v1_1/`.
+AI assistance: implementation, tests and experiment code by **Claude Sonnet 5.6** (Anthropic); the author is responsible for all claims.
+* Added, all off by default: `mgr_host="cross_subtree"` + `k_host`, `sanction_rule`, `lineage`, acquired-flaw ("drift") fields,
+  `final_window`; helpers `pick_outside`, `child_genomes`, `descendants`, `validate`; `experiments_v1_1.py`, run scripts, tests.
+* Regression: `golden_v102.json` (30 configurations, 1e-12, same key set) and the older `golden_baseline.json` both pass.
+* Invalid values of `mgr_host` and of the new mode fields now raise (previously any other `mgr_host` string acted as trusted).
+* Known issue kept under the legacy rule: with `legacy_quirks=False` and trusted hosting, replacing an exposed manager slashes a
+  random honest node (seen with `lazy_mgr=0.3`: honest rate 0.300 -> 0.273). Fixed only under `sanction_rule="uniform"`.
+  The published E0c ran this flag combination (trusted `hier_cross`), but no replacement occurred there, so no number is affected.
+* README: corrected the `cd` directory name; added the v1.0.2 DOI.
+* `experiments_v2.py`: censoring text and the E12 "insecure" test use `len(SEEDS10)` instead of a fixed 10 (same output with 10 seeds).
+* After external review: H12d inconclusive on an insecure cell; cache hash includes `experiments_v1_1.py`;
+  H15b detail shows only the compared values; row label `hier_local_cross`; Python 3.11 support.
+* Release: README and metadata updated for v1.1.0; `tools/claims30_v1_1.py` and `docs/REVIEW_v1_1.md` added.
+* Known minor issue: `experiments_v1_1.py --verdicts --out <new folder>` needs an existing `figures/` subfolder.
+
 Baseline = the original v1 `colony_sim.py` exactly as received (its outputs are frozen in `golden_baseline.json`). **Expected: additive only.** The honest account is below:
 all behaviour changes are gated by new parameters whose defaults reproduce v1, and all new randomness uses a second generator
 `rng2 = default_rng([seed, 1])` that is drawn from only when a v2 feature is on. Verified by: `tests/test_regression.py`

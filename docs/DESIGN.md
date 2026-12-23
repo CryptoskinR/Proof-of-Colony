@@ -66,3 +66,14 @@ deterministic re-execution only). The first-level audit is done by the parent; e
 ## 6. Exogenous vs endogenous
 Exogenous (inputs): `R, D, lam, D_m, c_h, c_v, f_att, q, placement, density, p, a*, G, genome policy, κ, k-weights, eta, lazy0, f_bug, patch settings`.
 Endogenous (outputs): detection, advantage, bad results, manager/super-manager replacements, lazy share (learned), recovery time, min secure p, costs.
+
+## v1.1 mechanisms (all off by default)
+* `mgr_host="cross_subtree"`: manager hosted uniformly outside its subtree; a super-manager outside its node group and never
+  on the same node as one of its managers. Holds on initialisation, replacement, churn, rotation and respawn.
+* `sanction_rule="uniform"`: one sanction per manager per round (conflicts and honeypot hits); learners update on
+  slashes applied / lazy audits with `S_v = lam*D_m`.
+* `lineage="chain"`: each child copies its parent's genome with probability 1−mu. The chain it describes (Queen →
+  super-manager → manager → worker) applies to depth-3 `sup_parent` trees only; it is tested and reported only there.
+  The code does not reject other configurations (there it copies a per-block genome to the workers): do not use it there.
+* Drift: `acq_rate, inherit_drift, respawn_rate, spread_rate, spread_scope, quarantine, rogue_rate, registry_detect`.
+  New random streams `default_rng([seed, 3|4|5|7])`; new output keys appear only when a feature is on.

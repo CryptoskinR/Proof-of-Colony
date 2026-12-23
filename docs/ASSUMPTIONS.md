@@ -53,3 +53,12 @@ Columns: **ID**, assumption, **affects** (S = security results, C = cost results
 | A-E4 | E12 scenarios: S1 spread; S2 clustered 0.8; S3 spread + strategic laziness (fee `c_v`, `lazy0=0.5`, 1500 rounds); S4 spread + exploit (`G=4, blind_and_wrong`, exploit at 600, patch from 700, 1200 rounds); S5 = S2 + the same exploit; S6 best response from the E10 menu chosen with pilot seeds 100–104 at the calibrated `p`. Genome policy only matters in S4/S5 (others run with `random`). Honeypot `h ∈ {0, 0.02}` applies in every scenario. | S, C | E12 |
 | A-E5 | The `S6` min secure `p` is against the *chosen* best response only (lower bound of the true worst case; the full worst case is E10). | S | – |
 | A-E6 | E11 cost-only factors (`k_*`, κ) are evaluated from the default-setting simulations (no re-simulation: they do not enter the dynamics). | C | E11 |
+
+## v1.1 assumptions
+* **Oracle cause (uniform sanction rule).** The rule reads from the simulator whether a failure was caused by a bug
+  (genome flaw, drift), by the host owner, or by laziness. No real network has this knowledge; results under
+  `sanction_rule="uniform"` are conditional on it.
+* `k_host = 0.5`: coordination weight of the parent audit across subtrees. Not measured.
+* Drift parameters (`acq_rate`, `respawn_rate`, `spread_rate`, `rogue_rate`, `registry_detect`) are illustrative.
+  Drift is a boolean, independent of the genome; a quarantined replacement is always clean.
+* Re-issue cost is unknown: results are reported with unit cost 0 and 1 per re-issued agent.

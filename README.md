@@ -18,10 +18,11 @@
 
 **[ FLAT VS HIERARCHICAL SAMPLING VERIFICATION WHEN THE MACHINE OWNER IS THE ADVERSARY ]**
 
-![Python](https://img.shields.io/badge/python-3.12_tested-00FF41?style=flat-square&labelColor=0D0D0D&logo=python&logoColor=black)
+![Python](https://img.shields.io/badge/python-3.11_%7C_3.12-00FF41?style=flat-square&labelColor=0D0D0D&logo=python&logoColor=black)
 ![NumPy](https://img.shields.io/badge/numpy-simulation-00FF41?style=flat-square&labelColor=0D0D0D&logo=numpy&logoColor=black)
 ![pandas](https://img.shields.io/badge/pandas-csv_output-00FF41?style=flat-square&labelColor=0D0D0D&logo=pandas&logoColor=black)
 ![Matplotlib](https://img.shields.io/badge/matplotlib-figures-00FF41?style=flat-square&labelColor=0D0D0D)
+![Release](https://img.shields.io/badge/release-v1.1.0-00FF41?style=flat-square&labelColor=0D0D0D)
 ![Status](https://img.shields.io/badge/status-toy_model-00FF41?style=flat-square&labelColor=0D0D0D)
 ![License](https://img.shields.io/badge/license-MIT-00FF41?style=flat-square&labelColor=0D0D0D)
 
@@ -39,13 +40,14 @@ Nodes are paid for work, cheating saves compute, and the network can only **samp
 
 ```
 [+] flat, peer-verifier (local / cross-subtree) and parent-supervision (depth 2 / depth 3) architectures
+[+] v1.1: managers hosted outside their subtree, one sanction rule, genome lineage, acquired inheritable flaws
 [+] owner-staked penalties: deposit slash, admission cooldown, ring capital, linkable or fresh identities
 [+] colluding ring, clustered attackers, corrupt managers, adaptive attackers
 [+] audit-the-auditor re-checks, manager rotation, trusted vs in-subtree manager hosting
 [+] strategic (learning) verifier laziness and planted-fault honeypots
 [+] genome diversity, inheritance, single-genome exploit, patch and recovery
 [+] closed-form validation, pre-registered hypotheses, fixed seeds, CSV + PNG outputs
-[+] numpy / pandas / matplotlib only, single core
+[+] numpy / pandas / matplotlib only; v1.0 runs on one core, the v1.1 runner uses up to 8
 ```
 
 > ⚠️ **Toy model.** All quantities are abstract units (one honest task costs 1). Nothing is calibrated to a real network, and absolute audit rates are not recommendations. Read [SCOPE_AND_LIMITS](#-scope_and_limits) before quoting any result.
@@ -64,11 +66,13 @@ Penalties      fall on the node OWNER (deposit + cooldown), not on the agent
 Genomes        agent software versions; diversity limits common-mode failure
 ```
 
-In the simulation the Queen audits but does **not** issue genomes: genome issuance is an exogenous random process. A k-of-n Queen committee and a permanent genome registry are protocol design and are not simulated.
+In the simulation the Queen audits but does **not** issue genomes: genome issuance is an exogenous random process (in v1.1 the Queen also issues clean top-level replacements in the drift experiments). A k-of-n Queen committee and a permanent genome registry are protocol design and are not simulated.
 
 ---
 
 ## > KEY_FINDINGS
+
+### v1.0 (10 seeds)
 
 Three conditions were tested for "hierarchy matches flat security at lower coordination cost". Verdicts apply **in this model, under the assumptions in [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md)**, at N=600, 30 workers per manager, R=1.3, D=10, 10% ring.
 
@@ -99,20 +103,48 @@ Of 23 pre-registered hypotheses (20 hypothesis IDs, counting the sub-parts of H0
 
 ---
 
+### v1.1.0 (30 seeds, pre-registered before implementation)
+
+All v1.1 mechanisms are **off by default**; with defaults the engine reproduces v1.0.2 (regression tolerance 1e-12).
+
+| Question | Verdict | Evidence |
+|---|---|---|
+| Does hosting managers outside their own subtree stop whole-subtree capture from depending on the manager deposit? | supported (H12c) | range of minimum secure audit rate over `D_m` ∈ {10..100}: 0.000 cross-hosted vs 0.27-0.29 in-subtree |
+| Is cross hosting cheaper than flat auditing? | supported (H12d), in the two non-adaptive scenarios | cost per task 0.166 vs 0.226 (in-subtree: 0.131) |
+| Does cross hosting hold against the adaptive ring? | **refuted** (H12b) | worst-case minimum audit rate 0.257 / 0.142, registered ceiling 0.100 |
+| Does one sanction rule give a predictable laziness threshold? | supported (H13b, H13c) | h* simulated / formula: 0.094/0.082, 0.023/0.020, 0.004/0.000 |
+| Does genome inheritance through all levels change post-exploit damage? | **inconclusive** (H14) | +6.5%, 95% CI [-10.9%, +23.8%] |
+| Do acquired, inheritable flaws spread as hypothesised? | **uninformative** (H15a, b, d, e, f) | the base cell produced a drifted share of only 0.018 (registered floor 0.05) |
+
+Tally of the 11 hypotheses: 4 supported, 1 refuted, 1 inconclusive, 5 uninformative. Two further `[sanity]` items (H12a, H13a) hold.
+
+```
+[!] H12b: a POST-HOC check (changes no verdict) shows the refutation rests on a ring that almost never cheats,
+    with an advantage at noise level. Without a minimum effect size the registered criterion is fragile.
+[!] the uniform sanction rule assumes the true cause of a failure is known (an oracle).
+[!] drift results outside the registered verdicts are exploratory; all drift parameters are illustrative.
+[!] with 30 seeds the v1.0 H10b verdict flips (premium 0.019 vs a 0.02 rule): treat it as NOT STABLE.
+    Claims C1-C3 and the overall claim stay supported; hier_cross_tr no longer passes on its own.
+```
+
+Full tables: [`docs/REPORT_v1_1.md`](docs/REPORT_v1_1.md). Rules: [`docs/PREREG_v1_1.md`](docs/PREREG_v1_1.md) and [`docs/AMENDMENTS_v1_1.md`](docs/AMENDMENTS_v1_1.md).
+
+---
+
 ## > SCOPE_AND_LIMITS
 
 ```
 [!] deterministic tasks only; LLM non-determinism and fuzzy verification are out of scope
-[!] genome INHERITANCE is modelled only on the manager -> worker link; managers and super-managers
-    receive genomes by independent issuance, so inheritance through deeper levels is NOT tested or claimed
-[!] strategic managers in the supervision tree learn under a sanction rule that is not fully consistent
-    with the penalties actually applied (REPORT L4): treat the strategic-laziness rows of sup_* as unreliable
-[!] the adaptive ring is chosen from a small menu on the same seeds used to report it
-[!] single scale (N=600) except the sensitivity experiment; several parameters are not swept (REPORT L2)
+[!] v1.0 results: inheritance only on the manager -> worker link; v1.1 adds lineage through depth-3 trees (H14 inconclusive)
+[!] v1.0 strategic-laziness rows of sup_* are unreliable (REPORT L4); v1.1 adds a consistent rule, which needs an oracle
+[!] the v1.0 adaptive ring is chosen on the seeds used to report it; v1.1 adds an out-of-sample check
+[!] acquired flaws are a boolean state; goal drift that only delays or abandons work is NOT modelled
+[!] ERC-8004 / on-chain identity is not modelled (planned for v1.2)
+[!] single scale (N=600) except the sensitivity experiment; some parameters are swept one at a time only
 [!] no latency, side channels, TEE or cryptographic failures, no real-network data
 [!] no systematic literature review: absence of prior work is not claimed
 [!] reviewed by a second AI session; the author inspected the results and skimmed the function definitions;
-    no systematic or independent third-party code review has happened (docs/REVIEW.md)
+    no human third-party code review has happened (docs/REVIEW.md, docs/REVIEW_v1_1.md)
 ```
 
 ---
@@ -121,12 +153,12 @@ Of 23 pre-registered hypotheses (20 hypothesis IDs, counting the sub-parts of H0
 
 | Component | Purpose |
 |---|---|
-| Python 3.12 | developed and tested on 3.12 (3.10+ expected to work, untested) |
+| Python 3.11 or newer | v1.1 full run: 3.11 on Windows; re-runs and tests: 3.12 on Linux |
 | numpy | vectorised simulation |
 | pandas | CSV output and tables |
 | matplotlib | figures |
 
-> **Note:** versions used: numpy 2.5.4, pandas 3.0.6, matplotlib 3.11.2. The lower bounds in `requirements.txt` are untested.
+> **Note:** `requirements_v1_1.txt` pins the versions used (numpy 2.5.4, or 2.4.6 on Python 3.11; pandas 3.0.6; matplotlib 3.11.2). The lower bounds in `requirements.txt` are untested.
 
 ---
 
@@ -135,16 +167,16 @@ Of 23 pre-registered hypotheses (20 hypothesis IDs, counting the sub-parts of H0
 ```
 # Linux / macOS
 git clone https://github.com/CryptoskinR/Proof-of-Colony.git
-cd proof-of-colony
+cd Proof-of-Colony
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements_v1_1.txt
 
 # Windows (PowerShell)
 git clone https://github.com/CryptoskinR/Proof-of-Colony.git
-cd proof-of-colony
+cd Proof-of-Colony
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements_v1_1.txt
 ```
 
 ---
@@ -152,20 +184,35 @@ pip install -r requirements.txt
 ## > USAGE
 
 ```
-# 1. sanity checks (regression against frozen baseline + 47 tests, a few minutes)
+# 1. tests (regressions against two frozen baselines + mechanism tests, under a few minutes)
 bash run_checks.sh                          # Linux / macOS / Git Bash / WSL
 
 # Windows PowerShell equivalent
-python tests/test_regression.py
-python tests/test_basic.py
-Get-ChildItem tests/test_*.py | Where-Object { $_.Name -notin 'test_regression.py','test_basic.py' } | ForEach-Object { python $_.FullName }
+Get-ChildItem tests\test_*.py | ForEach-Object { python $_.FullName; if ($LASTEXITCODE) { throw $_.Name } }
 
-# 2. one experiment (writes CSV + figures into the folder you name)
+# 2. v1.1: quick check (meaningless numbers), then the full study (tests run first; resumable)
+bash run_all_v1_1.sh --smoke                # Windows: .\run_windows.bat --smoke
+bash run_all_v1_1.sh                        # Windows: .\run_windows.bat      (--workers 4 to use fewer cores)
+python tools/check_results_v1_1.py          # completeness of results_v1_1/
+
+# 3. v1.0 only
 python colony_sim.py results e0             # closed-form validation of the flat scheme (~20 s)
-
-# 3. the whole study (about 2.4 hours on one core)
-bash run_all_v2.sh
+bash run_all_v2.sh                          # the whole v1.0 study (about 2.4 hours on one core)
 ```
+
+v1.1 experiments (logged full run: 32 tasks, 8 workers, 1.32 h on Windows):
+
+| Id | Question |
+|---|---|
+| e13 | cross-subtree hosting: closed form, capture, adaptive ring, deposit range, cost |
+| e14 | uniform sanction rule and strategic laziness |
+| e15 | genome lineage through all levels |
+| e16 | acquired inheritable flaws: spread, quarantine, registry, parameter grid |
+| e17 | unfinished v1.0 items: untrusted auditor, targeted cheating, out-of-sample ring, one-at-a-time sweep |
+| e18 | manager-deposit sweep |
+| e19 | 30-seed replication of v1.0 headline experiments |
+
+### v1.0 experiments
 
 Experiments (wall time of the logged full run, single core):
 
@@ -188,12 +235,14 @@ Experiments (wall time of the logged full run, single core):
 ## > REPRODUCIBILITY
 
 ```
-[*] fixed seeds; reruns reproduce the shipped CSVs (a partial independent re-run of e3b, 19 cells, was identical)
-[*] golden_baseline.json freezes the original engine's outputs: python tests/test_regression.py must pass
-[*] new randomness uses a separate generator, so the original random stream is untouched
-[*] docs/PREREG.md was written before the extended experiments ran, according to the development log;
-    the original git history is not part of this repository, so this ordering is documented, not timestamped
-[*] results/.cache (local, git-ignored) lets an interrupted run resume
+[*] fixed seeds; golden_baseline.json and golden_v102.json freeze earlier outputs and the tests enforce them
+[*] new randomness uses separate generators, drawn only when a feature is on
+[*] v1.1: PREREG_v1_1.md was committed before the implementation (commits fa88c2a, revised 03a219f);
+    later clarifications, including post-hoc ones, are dated in docs/AMENDMENTS_v1_1.md
+[*] v1.1: the full run was on Windows / Python 3.11; sampled tasks re-run on Linux / Python 3.12 were identical
+[*] v1.0: docs/PREREG.md was written before the extended experiments ran, according to the development log;
+    the original git history is not part of this repository, so that ordering is documented, not timestamped
+[*] .cache folders (local, git-ignored) let an interrupted run resume
 ```
 
 ---
@@ -202,32 +251,32 @@ Experiments (wall time of the logged full run, single core):
 
 ```
 .
-├── colony_sim.py              # engine (baseline + extended mechanisms) and E0-E5
-├── experiments_v2.py          # extended experiments E0b ... E12
+├── colony_sim.py              # engine (baseline + extended + v1.1 mechanisms) and E0-E5
+├── experiments_v2.py          # experiments E0b ... E12 (v1.0)
+├── experiments_v1_1.py        # experiments E13 ... E19 and verdicts (v1.1)
 ├── golden_baseline.json       # frozen outputs of the original engine
+├── golden_v102.json           # frozen outputs of v1.0.2
 ├── tests/                     # regression + mechanism tests
-├── tools/                     # reviewer's D_m sweep script
-├── paper/                     # preprint: LaTeX source, figures and the PDF as posted on Zenodo
-├── results/                   # CSVs and figures of the full run (+ review_dm_sweep.csv)
+├── tools/                     # checks, mutation test, post-hoc and review scripts
+├── paper/                     # preprint v1.0: LaTeX source, figures, posted PDF
+├── results/                   # v1.0 CSVs and figures
+├── results_v1_1/              # v1.1 CSVs, figures, verdicts, run log, 30-seed replication
 ├── docs/
-│   ├── REPORT.md              # results, verdicts, limitations
-│   ├── PREREG.md              # pre-registered hypotheses and decision rules
-│   ├── HYPOTHESES.md          # the 23 hypotheses and their verdicts, with sources
-│   ├── DESIGN.md              # mechanisms, equations, event order
-│   ├── ASSUMPTIONS.md         # assumption register
-│   ├── CHANGELOG.md           # changes to the original engine
-│   ├── REVIEW.md              # second-session review
-│   ├── development_log.txt    # commit log of the local development repository (not published)
-│   └── run_all_v2.log         # log of the full run
-├── run_checks.sh
-├── run_all_v2.sh
-├── requirements.txt
-├── CITATION.cff
-├── .zenodo.json
+│   ├── REPORT.md / REPORT_v1_1.md        # results and limitations
+│   ├── PREREG.md / PREREG_v1_1.md        # pre-registered hypotheses and rules
+│   ├── AMENDMENTS_v1_1.md                # dated clarifications
+│   ├── HYPOTHESES.md                     # all hypotheses and verdicts
+│   ├── DESIGN.md · ASSUMPTIONS.md · CHANGELOG.md
+│   ├── REVIEW.md / REVIEW_v1_1.md        # reviews
+│   └── development_log.txt · run_all_v2.log
+├── run_checks.sh · run_all_v2.sh
+├── run_all_v1_1.py · run_all_v1_1.sh · run_windows.bat
+├── requirements.txt · requirements_v1_1.txt
+├── CITATION.cff · .zenodo.json
 └── LICENSE
 ```
 
-> File names keep the suffix `_v2` for the extended engine generation; the current release is v1.0.2.
+> File suffixes (`_v2`, `_v1_1`) name the experiment generation. The current release is v1.1.0.
 
 ---
 
@@ -235,14 +284,14 @@ Experiments (wall time of the logged full run, single core):
 
 ```
 [*] Idea, design decisions, direction and responsibility for all claims: the author.
-[*] Engine, tests, documents and analysis: Claude (Claude Sonnet 5.5, Anthropic), working from a
-    written specification of work packages.
-[*] Review: a second Claude session (docs/REVIEW.md): equivalence fuzzing against the original engine,
-    mutation testing, partial re-run, spot checks.
-[*] Author: inspected the results and skimmed the function definitions; this was not a systematic code
-    review, and no independent third-party review has happened.
-[*] Correctness evidence: closed-form validation (E0, E0b), regression against the frozen baseline,
-    and the test suite. These verify the implementation, not that the model reflects real networks.
+[*] v1.0 engine, tests, documents and analysis: Claude Sonnet 5.5 (Anthropic), from written work packages;
+    reviewed by a second Claude session (docs/REVIEW.md).
+[*] v1.1 specification, pre-registration, implementation, tests and report: Claude Sonnet 5.6 (Anthropic).
+[*] v1.1 reviews: DeepSeek V4.1 Flash (independent static review) and a separate Claude Sonnet 5.6 session
+    (same model family, so not independent) -- docs/REVIEW_v1_1.md.
+[*] Author: ran the v1.1 full experiments on their own machine. No human third-party code review has happened.
+[*] Correctness evidence: closed-form validation, regression against frozen baselines, tests, mutation
+    checks. These verify the implementation, not that the model reflects real networks.
 ```
 
 ---
@@ -255,7 +304,7 @@ When the Machine Owner Is the Adversary (preprint v1.0). Zenodo.
 https://doi.org/10.5281/zenodo.24798677      (all versions: 10.5281/zenodo.24798676)
 ```
 
-The preprint describes the study, the three design conditions and the limitations. Its LaTeX source, the six figures and the PDF as posted are in [`paper/`](paper/). It cites code release v1.0.1 (`10.5281/zenodo.24768320`); the numbers in it come from `results/` and `docs/REPORT.md`.
+The preprint describes the v1.0 study, the three design conditions and its limitations; **it does not yet cover v1.1**. Its LaTeX source, the six figures and the PDF as posted are in [`paper/`](paper/). It cites code release v1.0.1 (`10.5281/zenodo.24768320`); the numbers in it come from `results/` and `docs/REPORT.md`.
 
 ---
 
@@ -264,6 +313,8 @@ The preprint describes the study, the three design conditions and the limitation
 [+] Hackernoon (Decentralize AI Hackathon): [`Proof of Colony | Who Checks the Compute When Cheating Is Cheap but Audits Aren't`](https://hackernoon.com/proof-of-colony-who-checks-the-compute-when-cheating-is-cheap-but-audits-arent)
 
 [+] Medium (plain-English version): [`Proof of Colony: Who Checks the Checker? Cheating in Decentralized AI Compute in Plain English`](https://medium.com/@cryptoskinr/proof-of-colony-who-checks-the-checker-cheating-in-decentralized-ai-compute-in-plain-english-d7b6f6aab0bb)
+
+[!] both articles describe v1.0.
 
 [!] the articles are summaries for a general audience; the preprint and this repository are the reference.
 
@@ -275,7 +326,7 @@ See [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button
 
 [`10.5281/zenodo.24703639`](https://doi.org/10.5281/zenodo.24703639)
 
-Version DOIs: v1.0.0 [`10.5281/zenodo.24703640`](https://doi.org/10.5281/zenodo.24703640), v1.0.1 [`10.5281/zenodo.24768320`](https://doi.org/10.5281/zenodo.24768320). The DOI of each later release is shown on its Zenodo record.
+Version DOIs: v1.0.0 [`10.5281/zenodo.24703640`](https://doi.org/10.5281/zenodo.24703640), v1.0.1 [`10.5281/zenodo.24768320`](https://doi.org/10.5281/zenodo.24768320), v1.0.2 [`10.5281/zenodo.24807458`](https://doi.org/10.5281/zenodo.24807458). The DOI of each later release is shown on its Zenodo record.
 
 ```
 Nazemi, Mohammad M. (2026). Proof of Colony: flat vs hierarchical sampling verification
