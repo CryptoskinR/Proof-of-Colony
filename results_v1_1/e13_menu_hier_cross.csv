@@ -1,0 +1,2 @@
+stack,baseline_p,baseline_insecure,worst_p,worst_insecure,premium,best_response_below
+hier_cross_x,0.09656,False,0.1425,False,0.04593999999999998,"q=0.05,dens=0.5,targeted"

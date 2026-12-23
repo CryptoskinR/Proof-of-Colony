@@ -1,0 +1,7 @@
+hypothesis,verdict,detail
+H7a,refuted,"sup2_in, a1=0, clustered_80: min p = 0.604±0.063, censored 12/30 at p=1.0; detection at p 0.117"
+H7a-extra (clustered_50),info,"min p = 0.223±0.031, censored 1/30"
+H7a-extra (spread),info,"min p = 0.105±0.002, censored 0/30"
+H7b,refuted,(i) a1=0.0: rot50-minus-none = -0.261±0.065; a1=0.05: rot50-minus-none = +0.032±0.001; a1=0.1: rot50-minus-none = +0.014±0.001 -> fails; (ii) trusted p=0.090 vs rot50 p=0.344 -> holds
+H7c,refuted,(i) CA load lower in 18/18; (ii) kappa=1 cost lower in 0/18; (iii) similar min p in 18/18; (iv) corrupt super-managers replaced somewhere: True
+accept: sup2/trusted/spread/a1=0 detection = p,info,at min p=0.089 detection=0.0894

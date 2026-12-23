@@ -1,0 +1,15 @@
+hypothesis,verdict,detail
+H6a,refuted,delta_flat=+0.0000±0.0017; delta_hier_local=+0.0028±0.0019; delta_hier_cross=+0.0010±0.0018; local-minus-hier_cross=+0.0018±0.0014; local-minus-flat=+0.0028±0.0013
+H6b-cell,,flat G=2: diverse/random = 0.924±0.032
+H6b-cell,,flat G=4: diverse/random = 0.993±0.010
+H6b-cell,,flat G=8: diverse/random = 0.986±0.006
+H6b-cell,,hier_local G=2: diverse/random = 0.886±0.043
+H6b-cell,,hier_local G=4: diverse/random = 0.987±0.011
+H6b-cell,,hier_local G=8: diverse/random = 0.991±0.007
+H6b-cell,,hier_cross G=2: diverse/random = 0.925±0.033
+H6b-cell,,hier_cross G=4: diverse/random = 1.002±0.009
+H6b-cell,,hier_cross G=8: diverse/random = 0.993±0.006
+H6b,supported,lowest ratio 0.886±0.043 at hier_local G=2; cells below 0.9 by >2SE: 0
+H6c,refuted,"order blind=['flat', 'hier_local', 'hier_cross']; order blind_and_wrong=['flat', 'hier_local', 'hier_cross']; significant swaps=[]"
+"accept: G=1 => detect_post = 0 (blind, random/inherit)",pass,max detect_post=0
+"accept: patch => recovery reached (G>=2, blind, ring)",info,share of runs with finite recovery_time = 1.000

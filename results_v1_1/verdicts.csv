@@ -1,0 +1,14 @@
+hypothesis,kind,verdict,parts,detail
+H12a,sanity,supported,True;True,"sup2_cross: detect 0.0993, hier_cross_x: detect 0.0955"
+H12b,hypothesis,refuted,False;False;False;False,sup2_cross: worst 0.257 premium +0.168; hier_cross_x: worst 0.142 premium +0.046
+H12c,hypothesis,supported,True;True;True;True,sup_parent/cross_subtree: range 0.0000; sup_parent/in_subtree: range 0.2666; hier_cross/cross_subtree: range 0.0000; hier_cross/in_subtree: range 0.2922
+H12d,hypothesis,supported,True;True,spread: diff -0.0593 (SE 0.0002); clustered_80: diff -0.0594 (SE 0.0002)
+H13a,sanity,supported,True,min secure p 0.1050
+H13b,hypothesis,supported,True;True;True,D_m=10: sim 0.0938 pred 0.0816; D_m=25: sim 0.0234 pred 0.0204; D_m=50: sim 0.0039 pred 0.0000
+H13c,hypothesis,supported,True,final lazy share 0.999
+H14,hypothesis,inconclusive,False,"relative difference +0.0645, 95% CI [-0.1093, +0.2383]"
+H15a,hypothesis,uninformative,False,"drifted workers: base 0.0178, inherit0 0.0149"
+H15b,hypothesis,uninformative,False,"bad/1000: self 95.6, lineage 94.9, relative reduction +0.0072"
+H15d,hypothesis,uninformative,True,"drifted workers: base 0.0178, global 0.0189"
+H15e,hypothesis,uninformative,True,"drifted managers: base 0.0078, h10 0.0025"
+H15f,hypothesis,uninformative,False,"drifted workers: base 0.0178, rogue 0.0182"

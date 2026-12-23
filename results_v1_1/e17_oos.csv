@@ -1,0 +1,7 @@
+stack,worst_p_out_of_sample,insecure,best_below
+flat,0.09656,False,q=1.0
+hier_cross_in,0.11571,False,"q=1.0,dens=1.0"
+hier_cross_tr,0.09656,False,"spread,q=1"
+sup2_in,0.10422,False,"q=1.0,dens=1.0"
+sup2_tr,0.08891,False,"q=1.0,dens=0.8"
+sup3_in,0.10422,False,"q=1.0,dens=1.0"

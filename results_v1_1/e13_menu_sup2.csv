@@ -1,0 +1,2 @@
+stack,baseline_p,baseline_insecure,worst_p,worst_insecure,premium,best_response_below
+sup2_cross,0.08891,False,0.25734,False,0.16843000000000002,"q=0.1,dens=1.0,targeted"

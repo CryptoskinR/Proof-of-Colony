@@ -1,0 +1,7 @@
+check,stack,D_m,advantage,seeds_with_manager_replacement,bad_per_1000
+D_m under cross hosting,sup2_in,10.0,-0.01187588888889007,2.0,
+D_m under cross hosting,sup2_in,100.0,-0.011975888888890071,2.0,
+"S6 targeted, a1=0, p=1",sup2_in,,0.9999999999999692,,100.0
+D_m under cross hosting,hier_cross_in,10.0,0.016837499999999204,2.0,
+D_m under cross hosting,hier_cross_in,100.0,0.016737499999999197,2.0,
+"S6 targeted, a1=0, p=1",hier_cross_in,,0.9999999999999692,,100.0
