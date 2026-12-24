@@ -1,0 +1,422 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Bitstream Charter}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{float}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=3pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\parskip}{3pt}
+\newcommand{\file}[1]{{\texttt{\footnotesize #1}}}
+\sloppy
+\emergencystretch=3em
+
+\title{\textbf{Proof of Colony: Flat versus Hierarchical Sampling Verification\\ When the Machine Owner Is the Adversary}\\[4pt]
+\large A simulation study (preprint, v2.0)}
+\author{Mohammad M.\ Nazemi\\[2pt]
+\small ORCID: \href{https://orcid.org/0000-0001-6718-915X}{0000-0001-6718-915X}\\
+\small This paper: \href{https://doi.org/10.5281/zenodo.25584508}{10.5281/zenodo.25584508} \;\textbullet\; all versions: \href{https://doi.org/10.5281/zenodo.24798676}{10.5281/zenodo.24798676}\\
+\small Code: \href{https://doi.org/\codedoi}{\codedoi} (v1.1.0) \;\textbullet\; all versions: \href{https://doi.org/10.5281/zenodo.24703639}{10.5281/zenodo.24703639}}
+\date{December 2026}
+
+\hypersetup{pdftitle={Proof of Colony: Flat versus Hierarchical Sampling Verification When the Machine Owner Is the Adversary},pdfauthor={Mohammad M. Nazemi},pdfsubject={Simulation study, preprint v2.0}}
+\newcommand{\codedoi}{10.5281/zenodo.25584462}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+In a decentralized compute network nodes are paid for work, not for correctness, and the owner of the machine can be the adversary, so trusted hardware does not settle the question. The lever that remains is economic: random audits, a slashable deposit and an admission cooldown, all falling on the node owner. We build an agent-based Monte-Carlo model of this setting and ask when a hierarchical ``colony'' (workers, managers, an optional super-manager layer and a central auditor, the \emph{Queen}) matches the security of flat peer sampling at lower coordination cost. The first study tests three conditions: the first-level verifier lies outside the audited subtree, managers are themselves audited, and agent-software diversity is maintained. All three remain supported when the registered claim rules are applied, post hoc, to 30 seeds, with caveats: ``secure'' means unprofitable cheating, not few bad results; cost savings rest on assumed coordination weights; strategic verifier laziness is the dominant threat; and the laziness part of the overall claim rests largely on stacks whose sanction rule in that study was inconsistent. A second, separately pre-registered study adds managers hosted outside their own subtree, one sanction rule for managers, software lineage through all levels and acquired, inheritable flaws. Cross-subtree hosting removes the dependence of whole-subtree capture on the manager deposit and stays cheaper than flat auditing in the non-adaptive scenarios, but the registered test against an adaptive ring is refuted. The sanction rule, which assumes that the cause of a failure is known, gives a predictable laziness threshold. The effect of lineage on post-exploit damage is inconclusive, and every drift hypothesis is uninformative because the registered base cell produced almost no drift. Of the 11 new hypotheses, 4 were supported, 1 refuted, 1 inconclusive and 5 uninformative. The model is a toy and is not calibrated to any real network.
+\end{abstract}
+
+\paragraph{Changes from version 1.} Version 2 adds the v1.1.0 mechanisms and their pre-registered results (Section~\ref{sec:v11}), replaces the 10-seed numbers of the replicated v1.0 experiments by 30-seed values, sweeps the manager deposit, corrects a statement of version 1 (that the way genomes are assigned makes no measurable difference: in one architecture and exploit type it changes detection, Section~\ref{sec:genomes}), and reports that one registered verdict of v1.0 (H10b) is not stable across seed sets. Version 1 stays available under its own DOI (\href{https://doi.org/10.5281/zenodo.24798677}{10.5281/zenodo.24798677}).
+
+\section{Introduction}
+Decentralized AI networks pay node owners for computing results. There is no central party that can re-run every task, so a node that claims the reward without doing the work gains the saved compute. Verification is the missing piece, and every known answer carries a cost: re-executing on several nodes multiplies compute, zero-knowledge proofs are slow for large models, and trusted execution environments assume that the machine owner is not the attacker.
+
+This paper studies one remaining lever: \emph{economic sampling anchored to owner stake}. A random fraction $p$ of tasks is audited; a caught cheater loses the reward and a deposit and waits out a cooldown before being admitted again. The question we ask is structural. A flat network lets any peer audit any other. A hierarchical network delegates the first audit to a manager supervising a subtree of workers, with managers audited by a higher level and a central re-executor at the top. Delegation lowers coordination cost, but it also creates new targets, namely the managers. We ask under which conditions the hierarchy keeps flat sampling's security. The second study asks what changes when managers are hosted away from the nodes they supervise, when one sanction rule applies to them, and when flaws can be passed on to successor agents.
+
+\paragraph{Contribution (and what is not claimed).} The contribution is a mechanism description plus a measurement: a quantitative simulation comparing flat and hierarchical delegated sampling at equal security under collusion, attacker clustering, corrupt managers, strategic laziness and adaptive attackers, with owner-staked penalties, from which we derive three design conditions. Every component taken alone has prior art (Section~\ref{sec:related}); the colony/queen vocabulary is a metaphor, not a result. We did not perform a systematic literature review, and we do not claim the absence of prior work. We avoid ``proves'' and ``secure in practice''; every statement is of the form \emph{in this model, under these assumptions}.
+
+\paragraph{Testable claim.} Hierarchical delegated sampling matches flat sampling's security at lower \emph{coordination} cost only if
+(C1) the first-level verifier is outside the audited subtree,
+(C2) managers are themselves audited (or hosted on trusted hardware), and
+(C3) genome diversity is maintained, i.e.\ more than one agent-software version is in use.
+
+\section{Threat model and problem}
+\label{sec:threat}
+The \emph{owner} of a node is the adversary. A ring of owners ($10\%$ of nodes by default) may collude, may cluster inside subtrees, may host the managers that supervise them, and may cheat on every task. Tasks are deterministic, so the Queen can re-execute one and publish a mismatch. We consider three layers of the problem: (i) admission and Sybil identities, (ii) correctness of execution, and (iii) who checks the checkers. Trusted hardware does not close layer (ii) when the host owner is the adversary, and proof systems for large models are still expensive. We therefore model only what can be enforced by sampling, stake and fixed sanction rules.
+
+\section{Related work}
+\label{sec:related}
+This section is deliberately short. The three protocol papers (PoSP, VeriLLM, Verde) were read at their arXiv pages in December 2026; the refereed-delegation reference was taken from another paper's bibliography, and the TEE.Fail description from press coverage of the research rather than from the paper itself. It is not a systematic review.
+
+\emph{Economic sampling.} Proof of Sampling (PoSP) \cite{posp} proposes a sampling-based verification protocol and shows that, under stated conditions, it has a unique pure-strategy Nash equilibrium in which nodes behave honestly, and builds a decentralized inference verifier on it. VeriLLM \cite{verillm} (version~1) describes a protocol for decentralized LLM inference that assumes at least one honest verifier, claims a verification cost of roughly $1\%$ of the inference, and claims a game-theoretic equilibrium proof, with a peer-prediction mechanism against lazy validation. These works are protocol designs with analytical arguments; our model instead simulates a family of architectures against attacker behaviours that are hard to treat in closed form (clustering, strategic laziness, adaptive targeting). Our flat-case results are validated against a closed form (Section~\ref{sec:model}).
+
+\emph{Refereed delegation.} Refereed delegation \cite{crr13} lets a client obtain a correct result if at least one of several servers is honest. Verde \cite{verde} adapts it to ML programs with reproducible operators; it requires multiple executors (at least a factor two in total compute). Our model does not duplicate execution: the Queen re-executes only audited tasks.
+
+\emph{Trusted hardware.} The TEE.Fail attack \cite{teefail}, disclosed by researchers at Georgia Tech and Purdue, reportedly extracts keys and forges attestation on Intel TDX and AMD SEV-SNP machines, and breaks NVIDIA GPU confidential-computing attestation, using a DDR5 bus interposer costing under US\$1000 and physical access; Intel and AMD state that such physical attacks are outside their threat models (the press coverage we read does not report a statement from NVIDIA). This is the setting in which the owner is the adversary, and it is why we study economic enforcement rather than attestation.
+
+\emph{Agent identity and validation registries.} ERC-8004 \cite{erc8004}, a draft ERC created in August 2025 (status as shown on the specification page, accessed 2 December 2026), specifies three on-chain registries: identity (ERC-721 tokens), reputation (feedback signals) and validation, the latter with generic hooks for requesting and recording validators' checks such as stake-secured re-execution, zkML verification or TEE oracles. The specification states that incentives and slashing are managed by the specific validation protocol and are outside its scope, and it does not define audit rates or supervision structures. Such a registry is therefore a possible deployment channel for the mechanisms studied here, not a substitute for them; we make no claim about its adoption.
+
+Other relevant lines (optimistic fraud proofs, hierarchical auditing tiers, compromise inheritance between agents) were seen only through abstracts or secondary descriptions and are not cited; reading them in full is left for a future version.
+
+\section{Model}
+\label{sec:model}
+Full specification: \file{docs/DESIGN.md} and the assumption register \file{docs/ASSUMPTIONS.md} in the repository. Units are abstract: one honest task costs $c_h=1$.
+
+\paragraph{Roles.} \emph{Workers} (one per node) do the paid work. \emph{Managers} audit a sample of the workers of their subtree. \emph{Super-managers} are an optional middle layer (tree depth 3). The \emph{Queen} is the central auditor: it only re-executes deterministically and publishes a mismatch, it is never a judge, and sanctions follow fixed rules (Figure~\ref{fig:tree}). \emph{Penalties fall on the node owner} (deposit $D$ slashed by fraction $\lambda$, plus an admission cooldown), not on the agent. \emph{Genomes} are agent software versions; a single-genome exploit compromises every agent carrying it. In the simulation genome \emph{issuance} is an exogenous random process; a $k$-of-$n$ Queen committee and a permanent genome registry belong to the protocol design and are not simulated.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{figures_v2/tree_design.png}
+\caption{Audit tree of the supervision architecture (\file{results/figures/tree\_design.png}).}
+\label{fig:tree}
+\end{figure}
+
+\paragraph{Architectures.} \texttt{flat} (peer verifier drawn from all nodes), \texttt{hier\_local} (peer verifier drawn inside the audited subtree), \texttt{hier\_cross} (peer verifier drawn outside the subtree; managers gate and re-check), and \texttt{sup\_parent} (the worker's manager audits it; approved audits are re-checked by the parent level and the Queen; depth 2 or 3). Managers are either hosted on a node inside their subtree (``in'') or on trusted hardware (``tr''); v1.1.0 adds hosting on a node outside the subtree (``cross'').
+
+\paragraph{Economic criterion.} A ring node's expected gain from cheating relative to working honestly is
+\begin{equation}
+\text{advantage} \;=\; c_h \;-\; d\,(R+\lambda D),
+\end{equation}
+where $R$ is the reward and $d$ the probability that a cheat is detected. We call an architecture \emph{secure} at audit rate $p$ if $\text{advantage}\le 0$. For a first-level audit, $d = p\cdot P(\text{verifier honest})\cdot P(\text{manager not captured})$. In the flat case $P(\text{verifier honest}) = 1-(A-1)/(N-1)$ with $A$ ring nodes among $N$; the hierarchical variants have analogous closed forms (\file{docs/DESIGN.md}, \S4). The minimum secure $p$ is found by per-seed bisection with common random numbers and confidence intervals. Eq.~(1) and the closed forms for $d$ hold for $a=0$ without manager replacement and are validated in E0/E0b. The minimum secure audit rates in Tables~2 and~3 come from direct simulation with re-checks ($a=0.2$ unless stated), slashing of the hosts of replaced managers and, where stated, churn; they have no closed form in this paper.
+
+\paragraph{Defaults.} $N=600$ nodes, $M=20$ managers with $b=30$ workers each, $R=1.3$, $D=10$, manager deposit $D_m=50$, ring fraction $0.1$, 1000 rounds in the base configuration (E3b, E7, E10, E11 and S1, S2, S6 of E12), 1200 in E0b, E6 and the exploit scenarios S4/S5, and 1500 in E9 and S3, 10 seeds in the original v1.0 run (40 in E0b); the values of E3b, E6, E7, E9, E10 and E12 reported below come from a replication with seeds $0$--$29$ of the unchanged code, which keeps the v1.0 bisection bounds. E0b, E8 and E11 were not replicated. The cost model uses coordination weights $k_\ast$ and a multiplier $\kappa$ that are \emph{assumed, not derived}.
+
+\section{Experiments and validation}
+Experiments are listed in \file{README.md}; each writes CSV files to \file{results/}. We summarise those used below.
+\begin{itemize}
+\item \textbf{E0, E0b (validation).} Simulated detection is compared with closed forms. For the realised placement and hosting, mean $|\text{sim}-\text{pred}|=0.0016$ (maximum $0.0059$) over 57 settings; \file{results/e0b\_summary.csv}.
+\item \textbf{E3b (iso-security).} Minimum secure $p$ by bisection for flat, local, cross-subtree and trusted-manager variants; \file{results/e3b\_min\_p.csv}.
+\item \textbf{E7 (supervision tree).} Depth, hosting, re-check rate $a_1$ and manager rotation; \file{results/e7\_supervision.csv}.
+\item \textbf{E6 (genomes).} Assignment policy (random, inherit, diverse), number of genomes $G$, blind and blind-and-wrong exploits, patching; \file{results/e6\_genomes.csv}.
+\item \textbf{E9 (strategic laziness).} First-level verifiers learn from realised outcomes whether to audit diligently; planted-fault honeypots with fraction $h$; \file{results/e9\_min\_p.csv}.
+\item \textbf{E10 (adaptive attacker)} and \textbf{E11 (sensitivity)}; \file{results/e10\_adaptive.csv}, \file{results/e11\_claims.csv}.
+\item \textbf{E12 (integrated threat suite).} Equal audit budget ($0.12\,c_v$ per task) across seven stacks under six scenarios: S1 spread ring, S2 clustered ring, S3 strategic laziness, S4/S5 single-genome exploit, S6 adaptive ring; \file{results/e12\_integrated.csv}.
+\end{itemize}
+
+\paragraph{Pre-registration.} For v1.0, hypotheses and decision rules were written in \file{docs/PREREG.md} before the extended experiments ran; the development repository is not published, so that order is documented (\file{docs/development\_log.txt}) but not independently verifiable. For v1.1.0, \file{docs/PREREG\_v1\_1.md} was committed to the public repository before the implementation (commit \texttt{fa88c2a}, revised in \texttt{03a219f} before any v1.1 code). Later clarifications are dated in \file{docs/AMENDMENTS\_v1\_1.md}, including which were made after the results were seen.
+
+\paragraph{v1.1.0 mechanisms (all off by default; with defaults the engine reproduces v1.0.2).}
+\begin{itemize}
+\item \textbf{Cross-subtree hosting.} Each manager runs on a uniformly drawn node outside its own subtree. The parent audit is then charged the cross-subtree coordination weight ($k=0.5$), not the in-subtree one.
+\item \textbf{Uniform sanction rule.} An exposed manager is replaced, and its operator is slashed $\lambda D_m$ at most once per round, unless the cause is a software flaw or the hosting is trusted. Learners use the sanctions actually applied. The rule reads the true cause from the simulator, which no real network can do. Trusted managers do not learn.
+\item \textbf{Lineage.} In depth-3 trees each super-manager, manager and worker copies its parent's genome with probability $1-\mu$.
+\item \textbf{Acquired flaws (``drift'').} A state separate from the genome: acquired at a fixed rate, spread within a subtree or a layer, inherited by respawned agents, and removed by quarantining the exposed agent or its whole lineage. A drifted agent may also create an unregistered successor, which a registry rejects with a given probability. All rates are illustrative.
+\end{itemize}
+The new experiments are E13 (hosting), E14 (sanctions), E15 (lineage), E16 (drift), E17 (items left open by v1.0), E18 (manager-deposit sweep) and E19 (30-seed replication). Each new hypothesis uses 30 seeds.
+
+\paragraph{Registered cells.} \emph{Lineage (H14):} sup\_parent depth 3, $G=4$, $\mu=0.05$, ring spread, $p=0.10$, $a_1=0.2$, $a_2=0.5$, 1200 rounds, exploit at round 600, blind-and-wrong; supported if the 95\% interval of the paired relative difference lies within $\pm5\%$, refuted if it lies entirely outside, otherwise inconclusive. \emph{Drift base cell (H15):} sup\_parent depth 3, in-subtree hosting, uniform rule, $G=4$, ring $0.10$ (spread), $p=0.10$, $a_1=0.2$, $a_2=0.5$, 2000 rounds, acquisition rate $0.0005$, respawn rate $0.01$, spread rate $0.01$ within a subtree, inheritance probability $1$, quarantine of the exposed agent; outcomes are means over the last 500 rounds. A comparison is uninformative if both arms are below $0.05$ or both above $0.95$.
+
+\section{Results}
+\subsection{Verdicts on the three conditions (30 seeds)}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}p{3.6cm}p{2.4cm}p{8.5cm}@{}}
+\toprule
+Condition & Verdict & Key evidence (\file{claim\_verdicts\_30seeds.csv})\\
+\midrule
+C1 verifier outside subtree & supported & clustered ring ($0.8$), re-check $0.2$: minimum secure $p$ $0.093$ (cross) vs.\ $0.166$ (local)\\
+C2 managers audited or trusted & supported, with caveats & unaudited captured managers (sup\_parent depth 2): 18 of 30 seeds are deterred at finite $p$ ($0.15$--$0.45$, mean $0.34$), 12 of 30 at no $p\le1$; the reported mean $0.60$ counts those twelve at 1; with re-checks $0.090$; trusted $0.090$\\
+C3 genome diversity & supported for the \emph{number} of genomes, not for the assignment policy & $G=4$ instead of $G=1$ removes $\approx361$ bad results per 1000 after an exploit; inheritance vs.\ random assignment: no significant difference in bad results ($-2.4\pm5.8$)\\
+\bottomrule
+\end{tabular}
+\caption{Verdicts in this model (defaults of Section~\ref{sec:model}).}
+\end{table}
+The overall claim (``matches flat security at lower coordination cost when C1--C3 hold'') is supported by the pre-registered rule: five of the six colony stacks need a secure $p$ in S1--S3 that is below flat's or within two standard errors of it, at $\kappa=1$ cost $0.147$--$0.190$ against $0.241$. The sixth, hier\_cross with trusted managers, passed with 10 seeds and fails with 30, in S3 ($0.471$ against a limit of $0.470$). Applying the claim rules to the 30-seed data was done after the v1.1 results were seen. The S3 part needs a further caveat. Four of the six stacks are sup\_parent stacks, whose S3 rows rest on a strategic-manager rule that is not consistent with the penalties applied (Section~\ref{sec:sanction}). Without them only two hier\_cross stacks remain, and one of those two fails. In the exploratory v1.1.0 runs with the uniform rule and no honeypots, the in-subtree and cross-hosted sup\_parent stacks need $0.24$--$0.27$, below flat's $0.47$; the registered claim rules were not re-applied to those runs. The claim rests on assumed weights; against in-subtree managers an adaptive ring remains profitable at the equal-budget audit rate (S6); and security under strategic laziness (S3) needs several times the audit rate.
+
+\subsection{C1: where the verifier sits}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Architecture & spread & clustered 0.5 & clustered 0.8\\
+\midrule
+flat & 0.095 & 0.095 & 0.096\\
+hier\_local & 0.096 & 0.131 & 0.166\\
+hier\_cross & 0.096 & 0.095 & 0.093\\
+hier\_cross, trusted managers & 0.096 & 0.095 & 0.094\\
+\bottomrule
+\end{tabular}
+\caption{Minimum secure audit rate $p$ (mean of 30 per-seed bisections, standard errors $\le0.001$; $a=0.2$, no churn). Source: 30-seed \file{e3b\_min\_p.csv}.}
+\end{table}
+A local verifier is shielded by ring neighbours when the ring clusters, so it needs up to $1.7\times$ more audits. A cross-subtree verifier matches flat. The earlier baseline value $0.10$ was a grid artefact; the bisected boundary is about $0.096$.
+
+\subsection{C2: who audits the managers}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Stack (clustered 0.8) & $a_1=0$ & $a_1=0.05$ & $a_1=0.2$\\
+\midrule
+flat & 0.099 & 0.098 & 0.096\\
+hier\_cross, in-subtree managers & 0.623$^\ast$ & 0.098 & 0.093\\
+hier\_cross, trusted managers & 0.096 & 0.095 & 0.093\\
+sup\_parent depth 2, in-subtree managers & 0.604$^\ast$ & 0.093 & 0.090\\
+sup\_parent depth 2, trusted managers & 0.090 & 0.090 & 0.090\\
+\bottomrule
+\end{tabular}
+\caption{Minimum secure $p$ by re-check rate $a_1$ ($a$ for flat and hier\_cross). $^\ast$ Some seeds censored at $p=1$ (12 of 30); means are biased downward. Source: 30-seed \file{e7\_supervision.csv}.}
+\end{table}
+Minimum secure $p$ values are the upper end of a bisection bracket of width $0.0025$, so they can lie up to $0.0025$ above the boundary; the standard errors reflect seed dispersion only, and the differences of up to $0.004$ in H11a are of the same order as this resolution. A captured manager is a real vulnerability. For a non-adaptive ring that cheats everywhere, 18 of 30 seeds are deterred at a finite audit rate (sup\_parent depth 2: $0.147$--$0.451$, mean $0.341$; hier\_cross: $0.157$--$0.493$, mean $0.371$) because the ring's losses outside the captured subtrees offset its gains inside, while 12 of 30 are not deterred at any $p\le1$. The pooled criterion hides that a ring cheating only under captured managers is never detected at $a_1=0$: the v1.1.0 test of that case finds advantage $1.0$ even at $p=1$. Re-checks or trusted hosting repair the problem. Periodic rotation does not repair capture (H7b refuted): at $a_1=0$ it lowers the mean by $0.26\pm0.07$, a figure influenced by censoring, but it does not meet the registered criteria. ``Trusted hosting'' is a trusted-hardware assumption, which the owner-adversary setting itself questions; ``audited managers'' is the realistic route and is weaker against an adaptive ring (below).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures_v2/e7_min_p_heatmap.png}
+\caption{Minimum secure $p$ across supervision stacks, scenarios and re-check rates (30 seeds).}
+\end{figure}
+
+\subsection{C3: genomes}
+\label{sec:genomes}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Number of genomes $G$ & 1 & 2 & 4 & 8\\
+\midrule
+Bad results per 1000 after exploit & 549.9 & 298.6 & 188.7 & 136.7\\
+\bottomrule
+\end{tabular}
+\caption{hier\_cross, random assignment, blind-and-wrong exploit, no patching. Source: 30-seed \file{e6\_genomes.csv}.}
+\end{table}
+With one genome the compromised agents are the whole network and detection after the exploit is exactly zero (acceptance check passed in the v1.0 run on 120 runs). How genomes are \emph{assigned} (random, inherited from the manager, forced different) changes little in flat and hier\_cross: detection of bad events differs by at most about $0.01$ between policies. In hier\_local it matters under the blind-and-wrong exploit without patching: inheritance lowers that detection from $0.075$ to $0.040$ at $G=2$, from $0.108$ to $0.069$ at $G=4$ (paired difference $-0.038\pm0.002$) and from $0.124$ to $0.098$ at $G=8$. The number of bad results does not change significantly ($+6.3\pm6.2$ per 1000 at $G=4$). This is a post-hoc reading: H6a was registered for the blind exploit, where there is no such effect, and it remains refuted. Version 1 stated that assignment makes no measurable difference; that was too broad. Here inheritance acts only on the manager$\rightarrow$worker link; Section~\ref{sec:v11} extends it to all levels.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figures_v2/e6_exploit_recovery.png}
+\caption{Exploit at round 600 ($G=4$, blind-and-wrong exploit, ring on): windowed detection of bad events (top) and bad results per 1000 tasks (bottom) for flat, hier\_local and hier\_cross, for random, inherited and forced-different genome assignment, each with and without patching (30 seeds).}
+\end{figure}
+
+\subsection{Strategic laziness is the dominant threat}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lc@{}}
+\toprule
+Case (flat architecture, $a=0.2$) & min secure $p$\\
+\midrule
+diligent verifiers (exogenous lazy $=0$) & 0.096\\
+exogenous lazy $=0.3$ & 0.131\\
+strategic verifiers, $h=0$ & 0.469\\
+strategic, $h=0.02$ & 0.471\\
+strategic, $h=0.05$ & 0.458\\
+strategic, $h=0.10$ & 0.101\\
+strategic, $h=0.15$ & 0.098\\
+\bottomrule
+\end{tabular}
+\caption{Minimum secure $p$ when first-level verifiers learn from realised outcomes ($S_v=10$). Source: 30-seed \file{e9\_min\_p.csv}.}
+\end{table}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$S_v$ & 5 & 10 & 20\\
+\midrule
+$h^\ast$ predicted & 0.185 & 0.084 & 0.033\\
+$h^\ast$ simulated & 0.188 & 0.086 & 0.035\\
+\bottomrule
+\end{tabular}
+\caption{Honeypot threshold $h^\ast=\bigl(c_v/S_v-\pi a(1-\rho)\bigr)/\bigl(1-\pi a(1-\rho)\bigr)$ against the simulated one (ring $10\%$, $a=0.2$). Source: 30-seed \file{e9\_threshold.csv}.}
+\end{table}
+Verifiers that learn from outcomes collapse to nearly full laziness ($0.999$) unless planted-fault honeypots exceed a threshold ($h^\ast\approx0.086$ at $S_v=10$): the secure $p$ rises five-fold and detection falls to $20\%$ of its diligent value. A few percent of honeypots ($h=0.02,0.05$) change nothing. The closed-form threshold predicts the simulated class in $98.3\%$ of 180 cells ($100\%$ away from the boundary), although the simulator never uses it. The colony does not escape the verifier's dilemma.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures_v2/e9_lazy_share_vs_h.png}
+\caption{Learned lazy share against honeypot fraction $h$ (30 seeds).}
+\end{figure}
+
+\subsection{Integrated comparison at equal audit budget}
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{3.9cm}cccccc@{}}
+\toprule
+Stack & S1 & S2 & S3 & S4 & S5 & S6\\
+\midrule
+flat & 90.7 & 90.6 & 98.1 & 100.2 & 100.1 & 4.5\\
+hier\_cross, in-subtree & 90.6 & 90.5 & 98.1 & 100.3 & 100.0 & \textbf{98.2}\\
+hier\_cross, trusted & 90.6 & 90.4 & 98.1 & 100.3 & 100.0 & 4.5\\
+sup\_parent d2, in-subtree & 89.8 & 89.9 & 97.9 & 98.9 & 98.9 & \textbf{98.0}\\
+sup\_parent d2, trusted & 89.8 & 89.8 & 97.9 & 98.9 & 98.8 & 4.5\\
+sup\_parent d3, in-subtree & 90.5 & 90.7 & 98.0 & 99.7 & 99.7 & \textbf{98.1}\\
+sup\_parent d3, trusted & 90.5 & 90.5 & 98.0 & 99.7 & 99.6 & 4.5\\
+\midrule
+Cost per task at $\kappa=1$ (S1) &\multicolumn{6}{l}{flat 0.241; hier\_cross 0.190; sup\_parent d2 0.149, d3 0.147 (assumed weights)}\\
+\bottomrule
+\end{tabular}
+\caption{Bad results per 1000 tasks at equal audit budget (S1 spread, S2 clustered, S3 strategic laziness, S4/S5 exploit, S6 adaptive ring). Random genome assignment, $h=0$. Unpaired standard errors: $\le0.03$ in S1--S3 and S6, $0.11$--$0.13$ in S4/S5; the comparisons with flat in the text are paired over the shared seeds (30-seed \file{e12\_win\_tie\_lose.csv}). S6 compares each stack with the ring's best response at the equal-budget audit rate ($p\approx0.10$); the bad-result counts assume the ring cheats. The S3 values of the sup\_parent rows rest on the v1.0 sanction rule, which is not consistent with the penalties applied (Section~\ref{sec:sanction}). Source: 30-seed \file{e12\_integrated.csv}.}
+\label{tab:e12}
+\end{table}
+Four readings follow. (i) In S1--S5 all seven stacks deliver about 90 to 100 bad results per 1000 when a 10\% ring cheats on every task. All stacks run on the same seeds, so the comparison with flat is paired ($h=0$, random assignment). sup\_parent depth 2 is lower by $0.76$--$0.86$ in S1/S2, $0.19$--$0.21$ in S3 and $1.21$--$1.31$ in S4/S5 ($|z|\ge 14$); depth 3 differs by $-0.13$ to $+0.01$ in S1/S2 and is lower by $0.05$--$0.50$ in S3--S5; hier\_cross lies between $-0.21$ and $+0.09$. These differences are small compared with the 90--100 level: the stacks differ mainly in \emph{cost}, not in how many bad results get through.
+
+(ii) Under the adaptive ring (S6), in-subtree stacks show about 98 bad results per 1000 against 4.5 for flat and trusted stacks. The two are not like for like: 4.5 is a ring that is deterred and hardly cheats, 98 is a ring that is \emph{not} deterred at the equal-budget rate.
+
+(iii) E10 quantifies that gap. Over a menu of 41 strategies, the worst-case secure $p$ rises from $0.097$ to $0.116$ for hier\_cross with in-subtree managers and from $0.089$ to $0.104$ for sup\_parent depth 2 (about $20\%$ and $17\%$; depth 3: $0.104$). With 30 seeds the best response is ring density 1.0 at full cheating. H10a remains refuted. H10b (premium $\le0.02$ for hier\_cross) was refuted in the registered 10-seed run with a premium of $0.023$ and is met with 30 seeds with $0.019$. The margin is smaller than the bisection tolerance, so we report H10b as \emph{not stable}.
+
+(iv) A ring that fills whole subtrees keeps detection at about 2\% against in-subtree managers even with re-checks, because a replaced manager is re-hosted in the same subtree. What deters it is slashing the hosts of replaced managers, so the result depends on the manager deposit $D_m$ (Section~\ref{sec:hosting}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{figures_v2/e12_pareto.png}
+\caption{Cost--security comparison of stacks under the threat suite (30 seeds).}
+\end{figure}
+
+\subsection{Pre-registered hypotheses of v1.0}
+In the registered 10-seed run, of 23 hypotheses (20 IDs, counting the sub-parts of H0b and H3b), 11 were supported, 11 refuted and 1 mixed (\file{docs/HYPOTHESES.md}). Refuted: H6a, H6c, H7a, H7b, H7c, H8b, H8c, H9b, H10a, H10b, H11a; mixed: H11b. In the 30-seed replication of E6, E7, E9 and E10 the only verdict that changes is H10b.
+
+\section{Results of v1.1.0}
+\label{sec:v11}
+\begin{table}[H]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lp{5.2cm}lp{5.3cm}@{}}
+\toprule
+ID & Hypothesis & Verdict & Numbers\\
+\midrule
+H12a$^\dagger$ & cross hosting restores detection in captured subtrees ($\ge0.07$) & supported & ring filling whole subtrees, cross-hosted: detection $0.099$ and $0.096$ at $p=0.0998$\\
+H12b & cross hosting holds against the adaptive ring (secure $p\le0.100$, premium $\le0.010$) & \textbf{refuted} & worst-case secure $p$ $0.257$ and $0.142$; premium $0.168$ and $0.046$\\
+H12c & range of secure $p$ over $D_m$: $\le0.01$ cross, $\ge0.02$ in-subtree & supported & range over $D_m$: $0.000$ cross, $0.27$--$0.29$ in-subtree\\
+H12d & cross hosting is cheaper than flat & supported & cost $0.166$ vs.\ $0.226$, each at its own minimum $p$\\
+H13a$^\dagger$ & uniform rule: secure $p\le0.11$ at $h=0.15$ & supported & $0.105$\\
+H13b & laziness threshold within $0.02$ of the closed form & supported & simulated/predicted $0.094/0.082$, $0.023/0.020$, $0.004/0.000$\\
+H13c & with a small deposit and no honeypots, lazy share $\ge0.9$ & supported & lazy share $0.999$ at $D_m=10$\\
+H14 & lineage through all levels does not change post-exploit damage (within $\pm5\%$) & inconclusive & $+6.5\%$, 95\% CI $[-10.9\%,+23.8\%]$\\
+H15a & inheritance raises the drifted share by $\ge0.10$ & uninformative & $0.018$ vs.\ $0.015$\\
+H15b & lineage quarantine lowers bad results by $\ge10\%$ & uninformative & $95.6\to94.9$ per 1000\\
+H15d & layer-wide spread gives more drift than subtree spread ($>2$ SE) & uninformative & $0.019$ vs.\ $0.018$\\
+H15e & honeypots at least halve drift among managers & uninformative & $0.0025$ vs.\ $0.0078$\\
+H15f & unregistered successors raise drift ($>2$ SE) & uninformative & $0.018$ vs.\ $0.018$\\
+\bottomrule
+\end{tabular}
+\caption{Registered verdicts (\file{results\_v1\_1/verdicts.csv}). $^\dagger$ Sanity items that follow largely from the model's structure; they are not counted in the tally. The label H15c is unused: it became a code test before implementation.}
+\end{table}
+
+\subsection{Where managers are hosted}
+\label{sec:hosting}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Ring placement, sup\_parent d2 in-subtree & $D_m=0$ & 10 & 25 & 50 & 100 & 200\\
+\midrule
+spread & 0.090 & 0.090 & 0.090 & 0.090 & 0.089 & 0.089\\
+clustered 0.8 & 0.090 & 0.090 & 0.090 & 0.090 & 0.089 & 0.088\\
+whole subtrees & 0.444 & 0.319 & 0.191 & 0.103 & 0.053 & 0.027\\
+\bottomrule
+\end{tabular}
+\caption{Minimum secure $p$ by manager deposit (30 seeds). The deposit matters almost only when the ring holds whole subtrees.}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figures_v2/e18_dm_sweep.png}
+\caption{Manager-deposit sweep for the in-subtree stacks.}
+\end{figure}
+With managers hosted outside their subtree, $D_m$ has no measurable effect: a post-hoc check (ring filling whole subtrees, $p=0.09$, $D_m=10$ and $100$) finds that only 2 of 30 seeds ever replace a manager. Cost per task in the non-adaptive scenarios, each stack at its own minimum secure $p$ (unlike the equal-budget costs of Table~\ref{tab:e12}), is $0.166$, against $0.131$ for in-subtree hosting and $0.226$ for flat, so the protection is not free.
+
+H12b is refuted as registered. A post-hoc analysis, which changes no verdict, shows how fragile the criterion is. At the registered crossing the ring plays a ``targeted'' strategy that almost never cheats, and its advantage is $6\cdot10^{-6}\pm9\cdot10^{-6}$ (sup\_parent) and $5\cdot10^{-5}\pm8\cdot10^{-5}$ (hier\_cross) against an honest rate of $0.30$.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Criterion (worst-case secure $p$) & sup\_parent & hier\_cross\\
+\midrule
+registered (mean advantage $>0$) & 0.257 & 0.142\\
+targeted strategies removed & 0.093 & 0.097\\
+advantage above 2 standard errors & 0.093 & 0.097\\
+best response chosen on pilot seeds & 0.089 & 0.135\\
+\bottomrule
+\end{tabular}
+\caption{Post-hoc sensitivity of H12b (\file{posthoc\_h12b.csv}). The last row does not remove the refutation for hier\_cross.}
+\end{table}
+The registered criterion has no minimum effect size. We keep the verdict and treat cross hosting as not shown to be secure against an adaptive ring.
+
+\subsection{One sanction rule}
+\label{sec:sanction}
+With an exposed manager's operator slashed $\lambda D_m$, the predicted threshold is $h^\ast=\max\bigl(0,(c_v/S_v-\pi a)/(1-\pi a)\bigr)$ with $S_v=\lambda D_m$ (here $\rho=0$, unlike the v1.0 threshold, because the re-checker of a manager is the trusted Queen), and simulation agrees within the registered tolerance.
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Stack: legacy / uniform rule & $h=0$ & $h=0.05$ & $h=0.15$\\
+\midrule
+sup\_parent d2, in-subtree & 0.287 / 0.273 & 0.290 / 0.094 & 0.106 / 0.105\\
+sup\_parent d2, cross-hosted & 0.306 / 0.246 & 0.311 / 0.095 & 0.105 / 0.105\\
+sup\_parent d3, in-subtree & 0.286 / 0.244 & 0.290 / 0.095 & 0.106 / 0.105\\
+sup\_parent d2, trusted & 0.423 / 0.090 & 0.417 / 0.094 & 0.106 / 0.105\\
+\bottomrule
+\end{tabular}
+\caption{Minimum secure $p$ under strategic laziness (exploratory). The trusted row under the uniform rule follows from the assumption that trusted managers do not learn.}
+\end{table}
+A small honeypot share becomes effective under the uniform rule. This result is conditional on the oracle assumption: a network that cannot tell a dishonest host from a faulty agent cannot apply the rule as modelled.
+
+\subsection{Lineage}
+After an exploit of one of four genomes, lineage through all levels gives $202.7$ bad results per 1000 against $190.5$ for independent issuance (blind-and-wrong exploit; blind exploit: $90.1$ against $90.1$). The confidence interval is wide because only four super-managers head the trees. We can claim neither an effect nor its absence.
+
+\subsection{Acquired flaws (exploratory)}
+\begin{table}[H]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Quarantine on exposure & drifted workers & drifted managers & bad per 1000 & agents re-issued\\
+\midrule
+none & 0.375 & 0.197 & 249 & 52\\
+the exposed agent & 0.018 & 0.008 & 96 & 738\\
+its whole lineage & 0.015 & 0.008 & 95 & 1817\\
+\bottomrule
+\end{tabular}
+\caption{Base drift cell (30 seeds, mean of the last 500 rounds).}
+\end{table}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figures_v2/e16_drift.png}
+\caption{Drifted share in the arms of the base drift cell (E16): workers (drift\_w), managers (drift\_m) and super-managers (drift\_s). There are only four super-managers, so drift\_s is very noisy.}
+\end{figure}
+None of this decides a hypothesis. Replacing the exposed agent alone already removes most drift in the base cell; removing the lineage costs about $2.5$ times as many re-issues for little further gain. With an exploit added, one genome gives $557$ bad results per 1000 and eight give $145$. In a grid of 27 cells, H15a was informative in 10 and the registered effect of inheritance appeared in none of them; this gives no support, within that grid, to inheritance being a large driver of drift when exposed agents are replaced.
+
+\subsection{Items left open by v1.0}
+An untrusted Queen changes the secure $p$ by at most $0.0001$. Rounds from 500 to 2000 and two to five super-managers change it by at most $0.001$. The laziness parameters move the flat scheme strongly ($0.32$--$0.51$) and the in-subtree supervision stack hardly at all ($0.094$--$0.096$). Choosing the adaptive ring's strategy on pilot seeds gives worst-case rates of $0.089$--$0.116$ for the v1.0 defences, close to the in-sample values.
+
+\section{Limitations}
+\label{sec:limits}
+\begin{enumerate}
+\item The uniform sanction rule assumes an oracle for the cause of a failure.
+\item The security criterion and the worst-case search have no minimum effect size (H12b).
+\item Drift is a yes/no state with illustrative rates, independent of the genome by construction. A change of an agent's goals that only delays or abandons work is not modelled.
+\item The lineage test uses only four super-managers and has low power. Lineage applies to depth-3 trees only.
+\item The 30-seed replication keeps the v1.0 bisection bounds. E0b, E8 and E11 were not replicated, so H11a and H11b rest on 10 seeds.
+\item Single scale ($N=600$) except the v1.0 sensitivity experiment; the v1.1 parameter sweeps vary one parameter at a time.
+\item Deterministic tasks only; no LLM non-determinism, latency, side channels, TEE or cryptographic failures. Nothing is calibrated to a real network, and costs rest on assumed coordination weights.
+\item ``Secure'' means unprofitable for a rational ring, not rare bad results; results near the boundary depend on the deposit $D=10$ lying near break-even.
+\item No systematic literature review; absence of prior work is not claimed.
+\item Honeypots are assumed unrecognisable to a colluding ring.
+\item The adaptive ring chooses from a small menu of strategies; a richer adversary could do better.
+\item The cost advantage of the hierarchy is sensitive to the assumed coordination weights (H11b, mixed).
+\item No human third-party code review and no independent re-implementation.
+\item Identity and admission are abstracted. No on-chain registry such as ERC-8004 is modelled.
+\end{enumerate}
+\paragraph{Planned for v1.2.0.} Modelling an agent-identity and validation registry along the lines of ERC-8004; repeating the drift hypotheses under a new pre-registration with fresh seeds; a minimum effect size for security criteria; a lineage test with more super-managers.
+
+\section{Reproducibility and AI-assistance disclosure}
+Code, results and documents: \url{https://github.com/CryptoskinR/Proof-of-Colony} (MIT licence), tag \texttt{v1.1.0}, archived at \href{https://doi.org/\codedoi}{doi:\codedoi}; all versions: \href{https://doi.org/10.5281/zenodo.24703639}{doi:10.5281/zenodo.24703639}. The v1.1.0 full run (32 tasks, 8 workers, 1.32 hours) used Windows, Python 3.11.5, numpy 2.4.6, pandas 3.0.6 and matplotlib 3.11.2. Ten sampled tasks re-run from an empty cache on Linux with Python 3.12 and numpy 2.5.4 gave identical numbers. \texttt{bash run\_checks.sh} runs the tests, including regressions against two frozen baselines; \texttt{bash run\_all\_v1\_1.sh} reproduces the v1.1.0 results. v1.1 numbers come from \file{results\_v1\_1/}; 30-seed files are in its \file{replication30\_*} folder; v1.0 numbers come from \file{results/}.
+
+\paragraph{AI assistance.} The idea, the design decisions, the direction and the responsibility for all claims are the author's. The v1.0 engine, tests, documents and analysis were produced by Claude (Claude Sonnet 5.5, Anthropic) from a written specification, and reviewed by a second Claude session (\file{docs/REVIEW.md}). The v1.1.0 specification, pre-registration, implementation, tests and analysis were produced by Claude (Claude Sonnet 5.6). Before the full run the code had a static review by DeepSeek V4.1 Flash; a separate Claude Sonnet 5.6 session, of the same model family and therefore not independent, checked the code and results (\file{docs/REVIEW\_v1\_1.md}). The author ran the v1.1.0 experiments. The text of version 2 was drafted by Claude (Sonnet 5.6), checked against the result files, and read by the author before upload.
+
+\begin{thebibliography}{9}\small
+\bibitem{posp} Y.~Zhang et al. Proof of Sampling: A Nash equilibrium-secured verification protocol for decentralized systems. arXiv:2405.00295 (title as in v2; later versions are retitled ``\ldots Nash equilibrium-based verification protocol\ldots'' and list more authors).
+\bibitem{verillm} K.~Wang, F.~Qu, Z.~Zhao, L.~Xia, C.~Tong, L.~Ai, E.~Yang. VeriLLM: A lightweight framework for publicly verifiable decentralized inference. arXiv:2509.24257v1, September 2025 (later versions describe a modified mechanism).
+\bibitem{verde} A.~Arun, A.~St.~Arnaud, A.~Titov, B.~Wilcox, V.~Kolobari{\fontspec{DejaVu Serif}ć}, M.~Brinkmann, O.~Ersoy, B.~Fielding, J.~Bonneau. Verde: Verification via refereed delegation for machine learning programs. arXiv:2502.19405, 2025.
+\bibitem{crr13} R.~Canetti, B.~Riva, G.~N.~Rothblum. Refereed delegation of computation. \emph{Information and Computation}, 226:16--36, 2013.
+\bibitem{teefail} TEE.Fail: DDR5 bus-interposition attack on Intel TDX, AMD SEV-SNP and NVIDIA GPU confidential computing; researchers at Georgia Tech and Purdue University, October 2025. \url{https://tee.fail}; press coverage: E.~Kovacs, SecurityWeek, 29 October 2025.
+\bibitem{erc8004} M.~De~Rossi, D.~Crapis, J.~Ellis, E.~Reppel. ERC-8004: Trustless Agents [Draft]. Ethereum Improvement Proposals, no.~8004, created August 2025. \url{https://eips.ethereum.org/EIPS/eip-8004} (accessed 2 December 2026).
+\bibitem{code} M.~M.~Nazemi. Proof of Colony: flat vs hierarchical sampling verification (toy Monte-Carlo model), v1.1.0 [software]. Zenodo, 2026. \url{https://doi.org/\codedoi}; all versions: \url{https://doi.org/10.5281/zenodo.24703639}
+\end{thebibliography}
+\end{document}
