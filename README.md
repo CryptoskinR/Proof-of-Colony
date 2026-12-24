@@ -80,7 +80,7 @@ Three conditions were tested for "hierarchy matches flat security at lower coord
 |---|---|---|
 | 1. first-level verifier outside the audited subtree | supported | clustered ring, re-check 0.2: minimum secure audit rate 0.093 (cross) vs 0.167 (local) |
 | 2. managers audited, or trusted | supported, with caveats | unaudited captured managers need p ≈ 0.56 and stay insecure in 4/10 seeds even at p = 1; with re-checks 0.090; trusted 0.089 |
-| 3. genome diversity | supported for the **number** of genomes, not for the assignment policy | 4 genomes instead of 1 remove ≈ 362 bad results per 1000 after an exploit; inheritance vs random: no difference |
+| 3. genome diversity | supported for the **number** of genomes, not for the assignment policy | 4 genomes instead of 1 remove ≈ 362 bad results per 1000 after an exploit; inheritance vs random: no significant difference in bad results (in `hier_local`, blind-and-wrong exploit, inheritance does lower *detection*; see preprint v2) |
 
 ```
 [!] "secure" = cheating is unprofitable for a rational ring, NOT "bad results are rare":
@@ -300,11 +300,11 @@ Experiments (wall time of the logged full run, single core):
 
 ```
 Nazemi, Mohammad M. (2026). Proof of Colony: Flat versus Hierarchical Sampling Verification
-When the Machine Owner Is the Adversary (preprint v1.0). Zenodo.
-https://doi.org/10.5281/zenodo.24798677      (all versions: 10.5281/zenodo.24798676)
+When the Machine Owner Is the Adversary (preprint v2.0). Zenodo.
+https://doi.org/10.5281/zenodo.25584508      (all versions: 10.5281/zenodo.24798676)
 ```
 
-The preprint describes the v1.0 study, the three design conditions and its limitations; **it does not yet cover v1.1**. Its LaTeX source, the six figures and the PDF as posted are in [`paper/`](paper/). It cites code release v1.0.1 (`10.5281/zenodo.24768320`); the numbers in it come from `results/` and `docs/REPORT.md`.
+Version 2 covers both the v1.0 study and v1.1.0, and cites code release v1.1.0 (`10.5281/zenodo.25584462`). Version 1 stays at `10.5281/zenodo.24798677`. LaTeX sources, figures and PDFs are in [`paper/`](paper/).
 
 ---
 
@@ -326,7 +326,7 @@ See [`CITATION.cff`](CITATION.cff); GitHub shows a "Cite this repository" button
 
 [`10.5281/zenodo.24703639`](https://doi.org/10.5281/zenodo.24703639)
 
-Version DOIs: v1.0.0 [`10.5281/zenodo.24703640`](https://doi.org/10.5281/zenodo.24703640), v1.0.1 [`10.5281/zenodo.24768320`](https://doi.org/10.5281/zenodo.24768320), v1.0.2 [`10.5281/zenodo.24807458`](https://doi.org/10.5281/zenodo.24807458). The DOI of each later release is shown on its Zenodo record.
+Version DOIs: v1.0.0 [`10.5281/zenodo.24703640`](https://doi.org/10.5281/zenodo.24703640), v1.0.1 [`10.5281/zenodo.24768320`](https://doi.org/10.5281/zenodo.24768320), v1.0.2 [`10.5281/zenodo.24807458`](https://doi.org/10.5281/zenodo.24807458). v1.1.0 [`10.5281/zenodo.25584462`](https://doi.org/10.5281/zenodo.25584462).
 
 ```
 Nazemi, Mohammad M. (2026). Proof of Colony: flat vs hierarchical sampling verification

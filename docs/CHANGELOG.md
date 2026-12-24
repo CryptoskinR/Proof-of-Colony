@@ -1,5 +1,11 @@
 # CHANGELOG — edits to legacy (v1) code
 
+## Documentation after v1.1.0
+* Preprint version 2.0 added (`paper/`), DOI 10.5281/zenodo.25584508; README and citation metadata updated with the new DOIs.
+  No code or result changed.
+* Scope correction (README, preprint v2): "genome assignment makes no measurable difference" holds for bad results, not for
+  detection in `hier_local` under the blind-and-wrong exploit without patching, where inheritance lowers it.
+
 ## v1.1.0 (2026-12-24)
 Results: `docs/REPORT_v1_1.md`, data in `results_v1_1/`.
 AI assistance: implementation, tests and experiment code by **Claude Sonnet 5.6** (Anthropic); the author is responsible for all claims.
